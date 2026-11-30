@@ -148,3 +148,10 @@ Tiếng nhấn chính 3–7/video, cách ≥ 2.5 s, không đè whoosh. Whoosh c
 ## 9 · Cận người nói & cắt theo phách
 - `realcut.py cut AROLL DA --zoom 1.6 --head-y 0.47`: cắt khung cận từ nguồn độ phân giải cao (DJI 1728×3072 → 1080×1920 không mất nét), đỉnh đầu ở 0.47 khung.
 - `realcut.py beatsnap DA [--max 0.15] [--lock t,…]`: dời điểm cắt B-roll (+ chuyển cảnh trùng) về phách nhạc ±0.15 s, chữ giữ theo lời. Chạy sau khi chốt edit.json, trước `base`; bản cũ lưu `*_prebeat.json`.
+
+## 10 · Chữ sau người & khối chữ 3D phối cảnh (thêm 30/11/2026 — ERA City nhà bán hàng, chờ anh Vũ chốt)
+Thêm vào từng mục `keywords`:
+- `"behind": true` — chữ nằm SAU người nói: vẽ ở lớp riêng, người phủ lên qua matte (đã lấp lỗ thủng + nới mép). Không đặt `aroll_zoom` trong đoạn có chữ sau người (matte không theo zoom).
+- `"persp": {"yaw": 28, "pitch": 0, "depth": 16, "swing": 55}` — KHỐI CHỮ 3D XOAY PHỐI CẢNH: khối vàng xước đùn dày theo hướng xa, xoay như bảng chữ gắn nghiêng; vào bằng xoay bản lề (`swing` độ, 0.55 s) rồi vệt sáng chéo chạy qua. `main` xếp tầng bằng `|` ("PHÒNG|VIP"), `sub` = dòng bạch kim dưới (`sub_size`), `size` cỡ dòng (~60–100), `x`/`y` = tâm khối. yaw > 0 khi đặt bên TRÁI (mặt quay vào giữa), < 0 bên phải; `pitch` âm/dương = ngả theo trần/sàn.
+- Tư duy đặt (anh Vũ 30/11): chữ KHÔNG che điểm nổi bật của cảnh (màn LED, logo, cửa, sa bàn, màn cảm ứng) — xem khung sạch đầu/giữa/cuối đoạn, chọn khoảng trống hai bên/trần; cỡ vừa với bối cảnh, không quá to.
+- Ví dụ: `{"t0": 42.6, "t1": 47.4, "main": "PHÒNG|VIP", "sub": "RIÊNG TƯ TUYỆT ĐỐI", "size": 96, "sub_size": 26, "x": 0.25, "y": 0.47, "behind": true, "persp": {"yaw": 30}}`

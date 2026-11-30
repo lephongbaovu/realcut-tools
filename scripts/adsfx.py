@@ -226,6 +226,62 @@ def pill(img, cx, cy, w, h, op, alpha=0.55, ring=True):
         g = T.gradient(h_, w_, PALETTE['gold_hi'], PALETTE['gold'], PALETTE['gold_lo'])
         T.over(img, dict(rgb=g, a=rm.astype(np.float32) / 255, base=0, w=w_, h=h_, xoff=0), x0, y0, op)
 
+def _block(lines, sub, size, sub_size):
+    """ghép nhiều dòng chữ lớn (vàng xước) + dòng phụ (bạch kim) thành 1 khối phẳng, căn giữa."""
+    sps = [G(l, 'display', size) for l in lines]
+    if sub: sps.append(G(sub.upper(), 'bold', sub_size, mat='platinum_brushed', tracking=0.24))
+    gap = int(size * -0.04)
+    w = max(sp['w'] for sp in sps); h = sum(sp['h'] for sp in sps) + gap * (len(sps) - 1)
+    rgb = np.zeros((h, w, 3), np.float32); a = np.zeros((h, w), np.float32); y = 0
+    for i, sp in enumerate(sps):
+        x = (w - sp['w']) // 2
+        if sub and i == len(sps) - 1: y += int(size * 0.10)
+        h_ = min(sp['h'], h - y); sl = (slice(y, y + h_), slice(x, x + sp['w']))
+        aa = sp['a'][:h_]; rgb[sl] = rgb[sl] * (1 - aa[..., None]) + sp['rgb'][:h_] * aa[..., None]; a[sl] = np.maximum(a[sl], aa)
+        y += sp['h'] + gap
+    return dict(rgb=rgb, a=a, w=w, h=h)
+
+def _persp_quad(w, h, yaw, pitch, f):
+    """4 góc khối phẳng w×h xoay yaw (quanh trục đứng) + pitch (quanh trục ngang), chiếu phối cảnh tiêu cự f."""
+    ya, pa = math.radians(yaw), math.radians(pitch); out = []
+    for x, y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)):
+        X, Z = x * math.cos(ya), x * math.sin(ya)
+        Y, Z = y * math.cos(pa) - Z * math.sin(pa), y * math.sin(pa) + Z * math.cos(pa)
+        k = f / (f + Z); out.append((X * k, Y * k))
+    return np.float32(out)
+
+def persp_sprite(blk, yaw, pitch, depth):
+    """KHỐI CHỮ 3D XOAY PHỐI CẢNH (anh Vũ 30/11): khối phẳng → xoay yaw/pitch → đùn khối dày theo hướng xa."""
+    w, h = blk['w'], blk['h']; f = 2.2 * W
+    q = _persp_quad(w, h, yaw, pitch, f)
+    dvec = np.float32((-math.sin(math.radians(yaw)) * depth, math.sin(math.radians(pitch)) * depth * 0.6 + depth * 0.25))
+    pts = np.vstack([q, q + dvec]); mn = np.floor(pts.min(0)) - 4; mx = np.ceil(pts.max(0)) + 4
+    ow, oh = int(mx[0] - mn[0]), int(mx[1] - mn[1])
+    M = cv2.getPerspectiveTransform(np.float32([(0, 0), (w, 0), (w, h), (0, h)]), q - mn)
+    rgb = cv2.warpPerspective(blk['rgb'], M, (ow, oh), flags=cv2.INTER_LINEAR)
+    a = cv2.warpPerspective(blk['a'], M, (ow, oh), flags=cv2.INTER_LINEAR)
+    n = max(2, int(depth / 1.5)); orgb = np.zeros_like(rgb); oa = np.zeros_like(a)
+    for i in range(n, 0, -1):                  # lớp đùn: vàng đồng tối dần về phía xa
+        dx, dy = dvec * (i / n); Mi = np.float32([[1, 0, dx], [0, 1, dy]])
+        ai = cv2.warpAffine(a, Mi, (ow, oh)); c = 0.22 + 0.38 * (1 - i / n)
+        col = np.array((150, 108, 52), np.float32) * c
+        orgb = orgb * (1 - ai[..., None]) + col * ai[..., None]; oa = np.maximum(oa, ai)
+    orgb = orgb * (1 - a[..., None]) + rgb * a[..., None]; oa = np.maximum(oa, a)
+    return dict(rgb=orgb, a=np.clip(oa, 0, 1), w=ow, h=oh, cx=-mn[0], cy=-mn[1])
+
+def solid_matte(matte):
+    """matte cho chữ SAU người: lấp lỗ thủng (mặt, áo tối), đẩy độ đặc, nới mép 2–3 px rồi làm mềm — chữ không lộ trên người."""
+    m = matte.astype(np.float32) / 255
+    m = np.clip((m - 0.08) / 0.30, 0, 1)
+    b = (m > 0.5).astype(np.uint8) * 255                               # lấp lỗ kín bên trong người (flood từ mép khung)
+    ff = np.pad(b, 1); msk = np.zeros((ff.shape[0] + 2, ff.shape[1] + 2), np.uint8)
+    cv2.floodFill(ff, msk, (0, 0), 255); holes = ff[1:-1, 1:-1] == 0
+    m[holes] = 1.0
+    k = max(3, int(round(b.shape[1] / 360)) * 2 + 1)
+    m = cv2.dilate(m, np.ones((k, k), np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((k * 3, k * 3), np.uint8))
+    return np.clip(cv2.GaussianBlur(m, (k * 2 + 1, k * 2 + 1), 0), 0, 1)
+
 def frame_at(path, t, gray=False, vf=None):
     cmd = ['ffmpeg', '-v', 'error', '-ss', f'{max(0, t):.3f}', '-i', path]
     if vf: cmd += ['-vf', vf]
@@ -273,6 +329,7 @@ class FX:
         hj = load_json(os.path.join(da, 'head.json'))
         self.heads = hj['head'] if hj else None
         self.cards = Cards(self.A.get('cards', []), W, H)
+        self._blk = {}
         self.kw = sorted(self.A.get('keywords', []), key=lambda k: k['t0'])
         self.mode = {}
         tr = self.A.get('transitions', [])
@@ -417,10 +474,28 @@ class FX:
             d = max(d, ease((t - q['t0']) / 0.28) * clamp((q['t1'] + 0.32 - t) / 0.32))
         return d * self.A.get('darken', 0.52)
 
-    def keywords(self, img, t):
+    def persp_kw(self, img, k, t, ko):
+        """k['persp'] = {"yaw": độ, "pitch": độ, "depth": px} · main "DÒNG 1|DÒNG 2" · sub (bạch kim) · x, y = tâm khối · size cỡ dòng.
+        Vào: xoay bản lề từ góc lệch thêm `swing` độ về góc đặt + hiện dần (0.55 s), rồi vệt sáng chạy qua."""
+        P = k['persp']; t0 = k['t0']; e = ease((t - t0) / P.get('in', 0.55))
+        yaw = P.get('yaw', 0) + (1 - e) * P.get('swing', 55) * (1 if P.get('yaw', 0) >= 0 else -1)
+        pitch = P.get('pitch', 0) + (1 - e) * P.get('swing_p', 0)
+        key = (k['main'], k.get('sub', ''), k.get('size', 100))
+        if key not in self._blk: self._blk[key] = _block(k['main'].split('|'), k.get('sub', ''), k.get('size', 100), k.get('sub_size', int(k.get('size', 100) * 0.36)))
+        blk = self._blk[key]
+        sp = persp_sprite(blk, yaw, pitch, P.get('depth', k.get('size', 100) * 0.16))
+        x = W * k.get('x', 0.5) - sp['cx']; y = H * k.get('y', 0.4) - sp['cy']
+        T.over(img, sp, x, y, min(1.0, e * 1.6) * ko)
+        sh = (t - t0 - 0.6) / 0.8
+        if 0 <= sh <= 1:                         # vệt sáng chéo chạy qua mặt khối
+            band = np.clip(1 - np.abs(np.linspace(-1, 1, sp['w'])[None, :] * 3 - (sh * 6 - 3) + np.linspace(-0.6, 0.6, sp['h'])[:, None]), 0, 1) ** 2
+            T.over(img, dict(rgb=np.full((sp['h'], sp['w'], 3), 255, np.float32), a=band * sp['a'] * 0.45, w=sp['w'], h=sp['h']), x, y, ko)
+
+    def keywords(self, img, t, behind=False):
         for k in self.kw:
             t0, t1 = k['t0'], k['t1']
             if not (t0 - 0.02 <= t <= t1): continue
+            if bool(k.get('behind')) != behind: continue   # behind: true = chữ nằm SAU người nói (vẽ ở lớp riêng, người phủ lên qua matte)
             md = self.kw_mode(img, k)
             a = ease((t - t0) / 0.18); ko = clamp((t1 - t) / 0.12); op = a * ko
             main, sub = k['main'], k.get('sub', '')
@@ -473,6 +548,10 @@ class FX:
             kx = W * k.get('x', 0.5)                # x: tâm chữ theo tỉ lệ ngang (vd zigzag)
             stt = k.get('strike')                   # strike: giây gạch ngang chữ lớn (vd "KHÔNG PHẢI giá 1 căn nhà phố")
             st = ease((t - stt) / 0.22) if stt is not None else 0.0
+            if k.get('persp'):                      # persp: khối chữ 3D xoay phối cảnh đặt vào khoảng trống (anh Vũ 30/11)
+                self.persp_kw(img, k, t, ko)
+                if not k.get('stack'): return
+                continue
             if k.get('small'):                      # small: true = dòng chữ NHỎ đứng riêng (bạch kim xước, IN HOA giãn) tại x/y — vd zigzag xen to/nhỏ
                 SO = lambda key, d: k.get(key, self.A.get(key, d))
                 sf = SO('sub_font', 'semibold'); stx = main.upper(); trk = SO('sub_tracking', 0.24)
@@ -937,6 +1016,13 @@ class FX:
             else:
                 img = bg
             self.hook_fg(img, t)
+        if any(k.get('behind') and k['t0'] - 0.02 <= t <= k['t1'] for k in self.kw):   # CHỮ 3D SAU NGƯỜI (anh Vũ 30/11)
+            bg = img.copy(); MASK['skip'] = True; self.keywords(bg, t, behind=True); MASK['skip'] = False   # qc không tính chữ sau người là đè đầu
+            if matte is not None and self.is_aroll(t):
+                a = solid_matte(matte)[..., None]
+                img = (img.astype(np.float32) * a + bg.astype(np.float32) * (1 - a)).astype(np.uint8)
+            else:
+                img = bg
         self.wordmark(img, t)
         dim_all(img, self.darkness(img, t))
         self.plot(img, t)

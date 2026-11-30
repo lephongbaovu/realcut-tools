@@ -3,7 +3,7 @@
   clip@a-b = chỉ lấy đoạn a→b giây của clip đó. Dùng concat FILTER (concat demuxer làm rớt khung).
   Tăng tốc: setpts + aresample=async=1:first_pts=0 + atempo (thiếu aresample → tiếng lệch ~0.17 s).
 """
-import argparse, subprocess
+import argparse, os, subprocess
 from common import probe, die
 
 def main():
@@ -30,6 +30,7 @@ def main():
     cmd = ['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc) + ';' + cat + tail,
            '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-r', str(a.fps),
            '-c:a', 'aac', '-b:a', '256k', a.out]
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     subprocess.run(cmd, check=True)
     print(f'✓ {a.out} · {n} clip · tốc độ {sp}× · {probe(a.out)["dur"]:.2f}s')
 

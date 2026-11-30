@@ -161,7 +161,7 @@ def main():
         run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(s), '-i', a.src, '-t', f'{d:.3f}',
              '-vf', f'{vfi},fps=30,format=yuv420p', '-af', f'afade=t=in:d=0.01,afade=t=out:st={max(0, d-0.01):.3f}:d=0.01',
              '-c:v', 'libx264', '-preset', 'fast', '-crf', '16', '-c:a', 'pcm_s16le', pn])
-    open(lst, 'w').write(''.join(f"file '{n}'\n" for n in names))
+    open(lst, 'w').write(''.join(f"file '{os.path.abspath(n)}'\n" for n in names))
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', out])
     for n in names: os.remove(n)
 
