@@ -1,5 +1,5 @@
 {
- "_ghi_chu": "Ví dụ thật: ERA City cập nhật tiến độ (v22 anh Vũ chốt 21/11/2026) — video công trường + flycam, không giá. Bộ chữ: vàng xước khối + bạch kim xước khối (nay là mặc định). Mốc = giây cut.mp4.",
+ "_ghi_chu": "Mẫu DỰ ÁN đã duyệt: ERA City cập nhật tiến độ (v22, 21/11/2026) — công trường + flycam, không giá. Bộ chữ, font, watermark, âm thanh đều để mặc định script. Mốc = giây cut.mp4 của video đó. Tham khảo, không phải khuôn.",
  "brand": {
   "name": "ERA City",
   "hotline": "0949.435.499"
@@ -283,30 +283,5 @@
    68.64,
    "zoom"
   ]
- ],
- "audio": {
-  "drop": {
-   "track": 8.1,
-   "video": 4.57
-  },
-  "music_gain": 0.12
- },
- "gold_style": "polished",
- "kw_max_w": 0.72,
- "kw_scrim": 0,
- "sub_font": "BeVietnamPro-Bold.ttf",
- "sub_upper": true,
- "sub_tracking": 0.24,
- "sub_scale": 0.84,
- "sub_rule": 0,
- "sub_color": [
-  222,
-  226,
-  232
- ],
- "text_shadow": false,
- "sub_material": "platinum_brushed",
- "sub_flat": false,
- "big_material": "gold_brushed",
- "big_flat": false
+ ]
 }

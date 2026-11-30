@@ -1,19 +1,23 @@
 """realcut · video review BĐS (dự án · đất nền · nhà phố) — điều phối 3 tầng: NỀN (base) → CHỮ & HIỆU ỨNG (fx) → ÂM THANH (mix).
 Lệnh (DA = thư mục dự án):
-  setup [--model medium]                  kiểm tra + cài thư viện, mô hình
+  setup [--model medium] [--force]        kiểm tra + cài thư viện, mô hình
   aroll OUT.mp4 clip1 clip2[@a-b] … [--speed 1.1]   ghép nhiều clip người nói + tăng tốc (không lệch tiếng)
   prep  AROLL.mp4 DA [--model medium] [--clip a-b]  phiên âm → cắt lặng → cắt khung 9:16 bám người → matte
-  broll THU_MUC DA [--mode auto|crop|blur]          chuẩn hoá B-roll 9:16 (DA/broll_916) + bảng ảnh chỉ mục
-  map   DA [--check] [--frames a,b]       bản đồ khoảng cách BĐS → tiện ích (DA/map.json) → B-roll DA/broll_916/<id>.mp4
   fix   DA "sai=>đúng" …                  sửa chữ nghe sai (giữ mốc)
-  cut   AROLL.mp4 DA [--keep a-b] [--drop a-b]      cắt lại (giây GỐC) khi cắt nhầm/sót
+  cut   AROLL.mp4 DA [--keep a-b] [--drop a-b] [--zoom 1.6 --head-y 0.47]   cắt lại (giây GỐC)
   phrases DA                              lời theo cụm + giây cut → viết edit.json + ads.json
-  base  DA [--draft] [--sheet 1.0]        tầng A: nền A-roll + B-roll → DA/base.mp4
+  broll THU_MUC DA [--mode auto|crop|blur]          chuẩn hoá B-roll 9:16 (DA/broll_916) + bảng ảnh chỉ mục
+  map   DA [--check] [--frames a,b]       bản đồ khoảng cách (DA/map.json) → DA/broll_916/<id>.mp4
+  extras DA [pair|ranh|zone|cards|all]    ranh xã · quy hoạch · 2 hình phân lô · thẻ tiện ích (DA/extras.json; sau map)
+  beatsnap DA [--max 0.15] [--lock t,…] [--dry]     dời điểm cắt B-roll về phách nhạc (sau edit.json, trước base)
+  base  DA [--sheet 1.0]                  tầng A: nền A-roll + B-roll → DA/base.mp4
   fx    DA [--frames a,b] [--sheet .5] [--guides]   tầng B: chữ/hiệu ứng → DA/fx.mp4 (hoặc ảnh thử)
   qc    DA                                tự soát: vùng an toàn, đè đầu, thời gian đọc, nhịp, mở đầu
-  mix   DA                                tầng C: âm thanh → DA/final.mp4
-  draft DA                                NHÁP nhanh 540p · 15 khung/s (fx --draft + mix) → DA/draft.mp4 để anh duyệt trước
+  draft DA                                NHÁP 540p · 15 khung/s → DA/draft.mp4 để anh duyệt
+  mix   DA [--video V --out O]            tầng C: âm thanh → DA/final.mp4
+  levels DA [--video fx_draft.mp4]        đo giọng / nhạc / từng SFX → DA/qc/levels.txt
   all   DA                                base → fx → qc → mix
+Cấu trúc json: reference/schema.md
 """
 import os, re, subprocess, sys
 
@@ -55,7 +59,7 @@ def setup():
     if not shutil.which('ffmpeg'):
         print('  → Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg · rồi mở lại terminal')
     pk = [('numpy', 'numpy'), ('cv2', 'opencv-python-headless'), ('PIL', 'Pillow'), ('onnxruntime', 'onnxruntime'),
-          ('faster_whisper', 'faster-whisper'), ('scipy', 'scipy'), ('openpyxl', 'openpyxl')]
+          ('faster_whisper', 'faster-whisper'), ('scipy', 'scipy')]
     miss = [p for m, p in pk if importlib.util.find_spec(m) is None]
     if miss:
         print('· cài', ' '.join(miss))
@@ -150,7 +154,7 @@ def main():
     elif cmd == 'map': sh('mapfx.py', *args)
     elif cmd == 'extras': sh('mapextra.py', *args)       # ranh xã · khu quy hoạch · 2 hình phân lô · thẻ hình ở điểm đến (DA/extras.json)
     elif cmd == 'levels': sh('levels.py', *args)         # đo riêng giọng/nhạc/SFX so với mức đã chốt
-    elif cmd == 'storyboard': sh('storyboard.py', *args) # storyboard để anh sửa trước khi dựng
+    elif cmd == 'beatsnap': sh('beatsnap.py', *args)     # dời điểm cắt B-roll về phách nhạc
     elif cmd == 'fix': fix(args[0], args[1:])
     elif cmd == 'phrases': phrases(args[0])
     elif cmd == 'base': sh('base.py', *args)

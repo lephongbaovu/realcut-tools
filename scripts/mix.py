@@ -123,12 +123,6 @@ def synth(kind, path):
             y += f * (x[i] - y); y2 += 0.5 * (y - y2); out[i] = y - y2
         out *= np.sin(np.pi * np.clip(t / 1.1, 0, 1)) ** 1.5 * 3.2
         out += np.sin(2 * np.pi * (520 + 380 * t / 1.1) * t) * 0.05 * np.sin(np.pi * t / 1.1) ** 2
-    elif kind == 'pop':                           # thẻ km bật ra: tiếng "ting" mềm
-        n = int(SR * 0.9); t = np.arange(n) / SR; out = np.zeros(n)
-        for f, a_ in ((1568, 0.5), (2349, 0.28), (3136, 0.12)):
-            out += a_ * np.sin(2 * np.pi * f * t) * np.exp(-t * 6.5)
-        out += np.sin(2 * np.pi * 180 * t) * np.exp(-t * 30) * 0.35
-        out *= np.minimum(1, t / 0.004) * 0.55
     elif kind == 'out':                           # camera lùi ra toàn cảnh
         n = int(SR * 0.9); t = np.arange(n) / SR; x = rng.normal(0, 1, n); out = np.zeros(n); y = 0.0
         for i in range(n):

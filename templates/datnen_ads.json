@@ -1,16 +1,8 @@
 {
- "_ghi_chu": "Ví dụ thật ĐẤT NỀN đã duyệt (lô 10×15 Tránh Đông 630tr, v16) — tham khảo, không phải khuôn. Mốc giây theo cut.mp4 của video đó.",
+ "_ghi_chu": "Mẫu ĐẤT NỀN đã duyệt: lô 10×15 Tránh Đông 630tr — móc giá, đồ hoạ lô (plot), hotline. Bộ chữ/âm thanh để mặc định script. Mốc = giây cut.mp4 của video đó. Tham khảo, không phải khuôn.",
  "brand": {
   "name": "Lô đất Tránh Đông",
   "hotline": "0949.435.499"
- },
- "watermark": {
-  "text": "LE PHONG VU",
-  "font": "business",
-  "size": 37,
-  "tracking": 0.32,
-  "opacity": 0.5,
-  "shadow": 0.4
  },
  "darken": 0.52,
  "hook": {
@@ -153,24 +145,6 @@
    "whip"
   ]
  ],
- "audio": {
-  "music": "music/life_is_a_dream_mixkit.mp3",
-  "drop": {
-   "track": 8.1,
-   "video": 8.74
-  },
-  "music_gain": 0.2,
-  "lufs": -14,
-  "sfx_auto": true,
-  "pre_drop_gain": 2.0,
-  "ranh_db": -26,
-  "sfx_db": {
-   "whoosh": -24,
-   "hit": -17,
-   "out": -27
-  }
- },
- "sub_color": "cream",
  "plot": [
   {
    "t0": 10.9,
@@ -232,6 +206,5 @@
   "x": 0.8,
   "y": 0.565,
   "pad": 40
- },
- "display_font": "lpv"
+ }
 }

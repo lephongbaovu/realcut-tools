@@ -262,7 +262,7 @@ class FX:
                 if kw_.get('pos', 'low') == 'low' and 'y' not in kw_: kw_['y'] = self.A.get('kw_y', 0.25)
             for c_ in self.A.get('cards', []):         # chỉ thẻ chương làm tối nền; thẻ số không tối
                 if c_.get('type') == 'stat': c_.setdefault('dim', 0)
-        if self.A is None: die('Chưa có DA/ads.json (xem reference/schema.md + templates/ads_example.json)')
+        if self.A is None: die('Chưa có DA/ads.json (xem reference/schema.md + templates/duan_ads.json)')
         set_display_font(self.A.get('display_font'))
         SMALL.update(on=bool(self.A.get('sub_material')), font=self.A.get('sub_font', 'semibold'), mat=self.A.get('sub_material'),
                      tracking=self.A.get('sub_tracking', 0.28))

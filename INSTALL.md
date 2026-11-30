@@ -18,5 +18,5 @@ Skill chỉ có SKILL.md; code, font, mô hình nằm ở kho github.com/lephong
 | Chữ Việt lỗi / `UnicodeEncodeError` | chạy `python -X utf8 …` (realcut.py tự bật lại nếu quên) |
 | faster-whisper lỗi trên Python 3.14 | dùng Python 3.12 |
 | Có cả `opencv-python` và `opencv-python-headless` | `pip uninstall -y opencv-python opencv-python-headless` rồi chạy lại setup |
-| GitHub bị chặn khi tải font/mô hình | font đã đóng gói sẵn; thiếu font thì `npm pack @expo-google-fonts/playfair-display @expo-google-fonts/be-vietnam-pro` |
+| GitHub bị chặn khi tải mô hình | font, mô hình, tiếng đã đóng gói sẵn trong kho — chép cả thư mục kho từ máy khác |
 | Máy không có mạng | chạy setup ở máy có mạng, chép `~/.cache/huggingface/hub` (Whisper) sang |

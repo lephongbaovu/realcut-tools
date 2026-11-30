@@ -8,7 +8,6 @@
    "tiles": "google",
    "home": {
     "name": "",
-    "label": "Vị trí",
     "at": "12.633029, 108.220984",
     "thumb": "/home/claude/eaning/thumb_lo.jpg",
     "thumb_w": 300,
@@ -47,7 +46,6 @@
    "tiles": "google",
    "home": {
     "name": "",
-    "label": "Vị trí",
     "at": "12.633029, 108.220984",
     "thumb": "/home/claude/eaning/thumb_lo.jpg",
     "thumb_w": 300,

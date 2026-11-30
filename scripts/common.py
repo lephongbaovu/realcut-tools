@@ -19,44 +19,21 @@ PALETTE = {
     'white':     (255, 255, 255),
 }
 
-FONT_FILES = {
-    'serif':        'PlayfairDisplay-Regular.ttf',
-    'serif_bold':   'PlayfairDisplay-Bold.ttf',
-    'serif_italic': 'PlayfairDisplay-Italic.ttf',
-    'thin':         'BeVietnamPro-ExtraLight.ttf',
+FONT_FILES = {                     # chỉ giữ font còn dùng (dọn 30/11/2026)
     'light':        'BeVietnamPro-Light.ttf',
     'medium':       'BeVietnamPro-Medium.ttf',
-    'bold':         'BeVietnamPro-Bold.ttf',
-    'black':        'BeVietnamPro-ExtraBold.ttf',
-    'serif_black':  'PlayfairDisplay_900Black.ttf',
-    'serif_xb':     'PlayfairDisplay_800ExtraBold.ttf',
-    'serif_xbi':    'PlayfairDisplay_800ExtraBold_Italic.ttf',
     'semibold':     'BeVietnamPro_600SemiBold.ttf',
+    'bold':         'BeVietnamPro-Bold.ttf',            # chữ nhỏ bạch kim (IN HOA giãn chữ)
+    'black':        'BeVietnamPro-ExtraBold.ttf',
     'medium_italic': 'BeVietnamPro_500Medium_Italic.ttf',
-    'light_italic': 'BeVietnamPro_300Light_Italic.ttf',
-    'business':     'Cinzel-SemiBold.ttf',
-    'montserrat':   'Montserrat-Black.ttf',     # chữ nhấn sans đậm, số rõ (OFL)
-    'anton':        'Anton-Regular.ttf',        # chữ nhấn cao, đậm, gọn (OFL)
-    'oswald':       'Oswald-Bold.ttf',
-    'bevn':         'BeVietnamPro-ExtraBold.ttf',   # chữ nhấn: Be Vietnam Pro (thiết kế cho tiếng Việt)
-    'lexend':       'Lexend-ExtraBold.ttf',         # chữ nhấn: rộng, hiện đại, dễ đọc
-    'barlow':       'BarlowCondensed-ExtraBold.ttf',# chữ nhấn: cao gọn, nhiều chữ vẫn vừa khung
-    'josefin':      'JosefinSans-Bold.ttf',         # chữ nhấn: hình học thanh lịch
-    'lpv':          'LPVDisplay-Black.ttf',         # FONT RIÊNG anh Vũ (chính thức): Be Vietnam Pro Black hẹp 90 % + nghiêng 7°
-    'lpv_old':      'LPVDisplay-ExtraBold.ttf',     # LPV bản đầu (mảnh hơn)
-    'lpv_heavy':    'LPVDisplay-Heavy.ttf',         # LPV dày hơn (++): Black + làm đậm nét thêm
-    'robotoslab':   'RobotoSlab-Black.ttf',         # chữ nhấn có chân vuông, chắc chắn
-    'merriweather': 'Merriweather-Black.ttf',       # chữ nhấn có chân, kiểu báo chí uy tín
-    'unbounded':    'Unbounded-Black.ttf',          # chữ nhấn rất rộng, hiện đại (câu dài dễ tràn)
-    'bigshoulders': 'BigShoulders-Black.ttf',       # chữ nhấn cao hẹp, kiểu bảng hiệu đô thị
-    'paytone':      'PaytoneOne-Regular.ttf',       # chữ nhấn tròn, đậm, thân thiện
-    'bricolage':    'Bricolage-ExtraBold.ttf',      # chữ nhấn hiện đại có cá tính
-    'exo2':         'Exo2-Black.ttf',               # chữ nhấn công nghệ, góc cạnh          # chữ nhấn cao vừa, cứng cáp (OFL)
-    'display':      'LPVDisplay-Black.ttf',     # = font DUY NHẤT cho mọi chữ nhấn (anh Vũ chốt LPV Display bản dày)
+    'serif_xbi':    'PlayfairDisplay_800ExtraBold_Italic.ttf',   # chỉ còn ở kiểu "classic" cũ
+    'business':     'Cinzel-SemiBold.ttf',              # watermark + nhãn hotline LE PHONG VU
+    'lpv':          'LPVDisplay-Black.ttf',             # FONT RIÊNG anh Vũ: Be Vietnam Pro Black hẹp 90 % + nghiêng 7°
+    'display':      'LPVDisplay-Black.ttf',             # = font DUY NHẤT cho mọi chữ lớn
 }
 
 def set_display_font(key):
-    """đặt font cho mọi chữ lớn / điểm nhấn (vàng nhũ): key trong FONT_FILES hoặc tên file .ttf trong assets/fonts"""
+    """đặt font cho mọi chữ lớn / điểm nhấn (vàng xước): key trong FONT_FILES hoặc tên file .ttf trong assets/fonts"""
     if key: FONT_FILES['display'] = FONT_FILES.get(key, key)
 
 def font_path(key):
