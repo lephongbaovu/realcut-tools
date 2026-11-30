@@ -155,3 +155,8 @@ Thêm vào từng mục `keywords`:
 - `"persp": {"yaw": 28, "pitch": 0, "depth": 16, "swing": 55}` — KHỐI CHỮ 3D XOAY PHỐI CẢNH: khối vàng xước đùn dày theo hướng xa, xoay như bảng chữ gắn nghiêng; vào bằng xoay bản lề (`swing` độ, 0.55 s) rồi vệt sáng chéo chạy qua. `main` xếp tầng bằng `|` ("PHÒNG|VIP"), `sub` = dòng bạch kim dưới (`sub_size`), `size` cỡ dòng (~60–100), `x`/`y` = tâm khối. yaw > 0 khi đặt bên TRÁI (mặt quay vào giữa), < 0 bên phải; `pitch` âm/dương = ngả theo trần/sàn.
 - Tư duy đặt (anh Vũ 30/11): chữ KHÔNG che điểm nổi bật của cảnh (màn LED, logo, cửa, sa bàn, màn cảm ứng) — xem khung sạch đầu/giữa/cuối đoạn, chọn khoảng trống hai bên/trần; cỡ vừa với bối cảnh, không quá to.
 - Ví dụ: `{"t0": 42.6, "t1": 47.4, "main": "PHÒNG|VIP", "sub": "RIÊNG TƯ TUYỆT ĐỐI", "size": 96, "sub_size": 26, "x": 0.25, "y": 0.47, "behind": true, "persp": {"yaw": 30}}`
+- Màu chữ lớn thay thế (ads.json gốc `"big_material"`): `gold_brushed` (mặc định) · `gold_deep` (vàng đậm hổ phách — anh Vũ chốt cho ERA City nhà bán hàng 30/11: nội thất sáng/kem/nhiều chi tiết vàng thì vàng đậm tách nền tốt hơn) · `bronze_brushed` (đồng tối) · `champagne_brushed` (nhạt, khó đọc trên nền kem).
+- Chữ ngay SAU ĐẦU (kiểu bìa tạp chí): `behind: true`, không `persp`, `y` ≈ ngang mặt (đỉnh đầu + ~0.07), chọn cảnh người đứng yên giữa khung, sau đầu là mảng trơn — vd mở đầu ĐỊA ĐIỂM HOT.
+
+## 11 · Cân sáng cảnh ngược sáng (`edit.json` → `relight`, thêm 30/11/2026)
+`"relight": [{"t0": 72.4, "t1": 87.0, "shadow": 0.45, "person": 0.55, "sat": 0.12, "fade": 0.8}]` — nâng vùng tối/trung (giữ cửa kính sáng, cuộn sáng mềm không cháy), `person` = sáng thêm riêng người nói qua matte, cộng sáng đều 3 kênh nên không ám màu. Chạy lại `base`.

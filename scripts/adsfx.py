@@ -50,8 +50,11 @@ _GR_X = [0.0, 0.16, 0.36, 0.58, 0.78, 0.92, 1.0]
 _GR_C = [(48, 26, 6), (112, 66, 16), (178, 118, 34), (226, 172, 72), (248, 214, 128), (255, 238, 186), (255, 251, 232)]
 
 _PT_C = [(34, 36, 42), (84, 89, 98), (142, 148, 158), (194, 200, 209), (226, 230, 236), (243, 245, 249), (255, 255, 255)]   # bạch kim
-_RAMPS = {'gold': _GR_C, 'gold_brushed': _GR_C, 'platinum_brushed': _PT_C}   # bộ chữ anh Vũ chốt 21/11: vàng xước (lớn) + bạch kim xước (nhỏ)
-_MOPT = {'gold_brushed': dict(con=0.6, brush=1), 'platinum_brushed': dict(con=0.7, brush=1)}   # con = tương phản mặt gương · brush = vệt xước ngang
+_GD_C = [(36, 16, 2), (92, 46, 6), (148, 88, 16), (196, 132, 32), (226, 172, 64), (244, 208, 124), (253, 238, 198)]   # vàng đậm hổ phách (thử 30/11)
+_BZ_C = [(14, 8, 3), (40, 23, 10), (76, 47, 22), (118, 78, 40), (166, 118, 64), (214, 170, 108), (244, 218, 168)]    # đồng tối espresso (thử 30/11)
+_CP_C = [(70, 52, 34), (130, 104, 74), (182, 156, 120), (218, 196, 162), (236, 220, 192), (247, 238, 220), (255, 252, 244)]   # champagne (thử 30/11)
+_RAMPS = {'gold': _GR_C, 'gold_brushed': _GR_C, 'platinum_brushed': _PT_C, 'gold_deep': _GD_C, 'bronze_brushed': _BZ_C, 'champagne_brushed': _CP_C}   # bộ chữ anh Vũ chốt 21/11: vàng xước (lớn) + bạch kim xước (nhỏ)
+_MOPT = {'gold_brushed': dict(con=0.6, brush=1), 'platinum_brushed': dict(con=0.7, brush=1), 'gold_deep': dict(con=0.65, brush=1), 'bronze_brushed': dict(con=0.7, brush=1), 'champagne_brushed': dict(con=0.6, brush=1)}   # con = tương phản mặt gương · brush = vệt xước ngang
 MAT = {'cur': 'gold'}
 SMALL = {'on': False}   # kiểu chữ NHỎ chung cho cả video (dòng phụ, tên chương, đơn vị, nhãn) — anh Vũ 21/11: chỉ 2 kiểu lớn/nhỏ
 
@@ -263,8 +266,8 @@ def persp_sprite(blk, yaw, pitch, depth):
     n = max(2, int(depth / 1.5)); orgb = np.zeros_like(rgb); oa = np.zeros_like(a)
     for i in range(n, 0, -1):                  # lớp đùn: vàng đồng tối dần về phía xa
         dx, dy = dvec * (i / n); Mi = np.float32([[1, 0, dx], [0, 1, dy]])
-        ai = cv2.warpAffine(a, Mi, (ow, oh)); c = 0.22 + 0.38 * (1 - i / n)
-        col = np.array((150, 108, 52), np.float32) * c
+        ai = cv2.warpAffine(a, Mi, (ow, oh)); c = 0.10 + 0.30 * (1 - i / n)
+        C = _RAMPS.get(GOLD.get('mat', 'gold'), _GR_C); col = np.array([np.interp(c, _GR_X, [q[j] for q in C]) for j in range(3)], np.float32)
         orgb = orgb * (1 - ai[..., None]) + col * ai[..., None]; oa = np.maximum(oa, ai)
     orgb = orgb * (1 - a[..., None]) + rgb * a[..., None]; oa = np.maximum(oa, a)
     return dict(rgb=orgb, a=np.clip(oa, 0, 1), w=ow, h=oh, cx=-mn[0], cy=-mn[1])

@@ -162,6 +162,33 @@ class Comp:
         self.bcfg = sorted(E.get('broll', []), key=lambda b: b['t'])
         self.bidx = idx; self.live = {}
         self.zooms = E.get('aroll_zoom', [])
+        self.relight = E.get('relight', [])            # cân sáng cảnh ngược sáng (anh Vũ 30/11): [{t0, t1, shadow, person, fade}]
+        mp = os.path.join(da, 'matte.mp4')
+        self.M = Seq(mp, self.W, self.H, gray=True) if self.relight and os.path.exists(mp) else None
+
+    def relight_at(self, a, t, ia, warp):
+        """nâng vùng tối/trung (giữ vùng sáng cửa kính) + sáng riêng người nói qua matte."""
+        for r in self.relight:
+            fd = r.get('fade', 0.6); k = min(T.clamp01((t - r['t0']) / fd + 1), T.clamp01((r['t1'] - t) / fd + 1)) if r['t0'] - fd <= t <= r['t1'] + fd else 0
+            if k <= 0: continue
+            x = a.astype(np.float32) / 255
+            L = (x[..., 0] * 0.299 + x[..., 1] * 0.587 + x[..., 2] * 0.114)[..., None]
+            gain = np.ones_like(L)
+            if self.M is not None and r.get('person', 0) > 0:
+                m = self.M.get(ia)
+                if m is not None:
+                    m = m.astype(np.float32) / 255
+                    if warp is not None: m = cv2.warpAffine(m, warp, (self.W, self.H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+                    m = cv2.GaussianBlur(m, (0, 0), 6)[..., None]
+                    gain = gain * (1 + r['person'] * k * m)
+            sh = r.get('shadow', 0.4) * k
+            L2 = np.clip(L * gain, 0, 4)
+            L3 = L2 + sh * L2 * (1 - np.clip(L2, 0, 1)) ** 2 * 3          # nâng tối/trung, vùng sáng gần như giữ nguyên
+            L3 = np.where(L3 > 0.85, 0.85 + (1 - np.exp(-(L3 - 0.85) * 4)) * 0.15, L3)   # cuộn sáng mềm, không cháy
+            x = x + (L3 - L)                                              # cộng sáng đều 3 kênh → không ngả màu, không cháy kênh đỏ
+            if r.get('sat', 0): x = L3 + (x - L3) * (1 + r['sat'] * k)
+            a = np.clip(x * 255, 0, 255).astype(np.uint8)
+        return a
 
     def zoom_at(self, t):
         s = 1.0
@@ -180,12 +207,13 @@ class Comp:
         a = self.A.get(ia)
         if a is None:
             a = np.zeros((H, W, 3), np.uint8)
-        s = self.zoom_at(t)
+        s = self.zoom_at(t); M = None
         if s > 1.001:
             hd = self.heads[min(max(ia, 0), len(self.heads) - 1)] if self.heads else None
             cx = (hd[0] if hd else 0.5) * W; cy = (hd[2] if hd else 0.35) * H
             M = np.array([[s, 0, cx * (1 - s)], [0, s, cy * (1 - s)]], np.float32)
             a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        if self.relight: a = self.relight_at(a, t, ia, M)
         img = apply_grade(a, self.lut, self.sat)
         for k, b in enumerate(self.bcfg):
             xf = b.get('xf', 0.0)
