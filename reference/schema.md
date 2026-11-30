@@ -137,6 +137,7 @@ nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau ng�
 | `riser_hit` | vào đoạn/chương lớn (đỉnh rơi đúng `sfx_t`) |
 | `shimmer_soft` | chữ `wipe`, quét phối cảnh |
 | `swipe` | vạch `strike` |
+| `vip_reveal` | khí dâng → chốt cửa trầm + hợp âm ấm ngân (không chuông) — chữ về đẳng cấp/riêng tư: PHÒNG VIP, khu khách hàng thân thiết |
 | `thock` / `puff` / `bubble` | dòng zigzag — chọn 1 loại cả video (mặc định thock; puff sang/chậm; bubble nhanh/trẻ) |
 Tiếng nhấn chính 3–7/video, cách ≥ 2.5 s, không đè whoosh. Whoosh chuyển cảnh và tiếng chạy ranh tự thêm. Không "ting"/chuông nào khác.
 

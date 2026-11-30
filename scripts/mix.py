@@ -22,7 +22,8 @@ DUCK_THRESHOLD = 0.03
 # pop_punch/boom_tail to hơn whoosh ~3 dB (giữ phần trầm có lực) · swipe/riser_hit/shimmer_soft ≈ whoosh · bubble/puff/thock nhỏ hơn whoosh ~5–6 dB (tạo nhịp cho chữ zigzag)
 SFX_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sfx')
 SFX_LIB = {'pop_punch': -19.0, 'boom_tail': -20.3, 'swipe': -18.9, 'riser_hit': -20.8, 'shimmer_soft': -18.1,
-           'bubble': -30.0, 'puff': -23.8, 'thock': -27.2}
+           'bubble': -30.0, 'puff': -23.8, 'thock': -27.2,
+           'vip_reveal': -18.5}   # vip_reveal: khí dâng → chốt cửa trầm + hợp âm ấm (anh Vũ 30/11, PHÒNG VIP)
 SFX_USER = {'tinh_tien': -17.2, 'apple_pay': -8.5}   # tiếng anh Vũ cung cấp (tiengdong.com): tính tiền = chốt giá · apple pay = "tăng giá" (mua sỉ, tăng trưởng)
 SFX_LIB.update(SFX_USER)
 USER_DIRS = [os.path.join(os.path.expanduser('~'), '.realcut', 'sfx_user'), os.path.join(os.path.dirname(SFX_DIR), 'sfx_user')]
