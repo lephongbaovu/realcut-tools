@@ -266,11 +266,14 @@ def persp_sprite(blk, yaw, pitch, depth):
     n = max(2, int(depth / 1.5)); orgb = np.zeros_like(rgb); oa = np.zeros_like(a)
     for i in range(n, 0, -1):                  # lớp đùn: vàng đồng tối dần về phía xa
         dx, dy = dvec * (i / n); Mi = np.float32([[1, 0, dx], [0, 1, dy]])
-        ai = cv2.warpAffine(a, Mi, (ow, oh)); c = 0.10 + 0.30 * (1 - i / n)
+        ai = cv2.warpAffine(a, Mi, (ow, oh)); u = 1 - i / n; c = 0.08 + 0.34 * u ** 1.6 + 0.10 * math.exp(-((u - 0.55) / 0.12) ** 2)
         C = _RAMPS.get(GOLD.get('mat', 'gold'), _GR_C); col = np.array([np.interp(c, _GR_X, [q[j] for q in C]) for j in range(3)], np.float32)
         orgb = orgb * (1 - ai[..., None]) + col * ai[..., None]; oa = np.maximum(oa, ai)
+    ed = np.clip(a - cv2.erode(a, np.ones((3, 3), np.uint8)), 0, 1)     # viền sáng mép trước (bắt đèn)
+    up = np.clip(a - np.roll(a, 2, axis=0), 0, 1)                         # mép trên sáng hơn
+    rgb = np.clip(rgb + (ed * 70 + up * 90)[..., None] * np.array((1.0, 0.93, 0.78), np.float32), 0, 255)
     orgb = orgb * (1 - a[..., None]) + rgb * a[..., None]; oa = np.maximum(oa, a)
-    return dict(rgb=orgb, a=np.clip(oa, 0, 1), w=ow, h=oh, cx=-mn[0], cy=-mn[1])
+    return dict(rgb=orgb, a=np.clip(oa, 0, 1), fa=a, w=ow, h=oh, cx=-mn[0], cy=-mn[1])
 
 def solid_matte(matte):
     """matte cho chữ SAU người: lấp lỗ thủng (mặt, áo tối), đẩy độ đặc, nới mép 2–3 px rồi làm mềm — chữ không lộ trên người."""
@@ -481,18 +484,21 @@ class FX:
         """k['persp'] = {"yaw": độ, "pitch": độ, "depth": px} · main "DÒNG 1|DÒNG 2" · sub (bạch kim) · x, y = tâm khối · size cỡ dòng.
         Vào: xoay bản lề từ góc lệch thêm `swing` độ về góc đặt + hiện dần (0.55 s), rồi vệt sáng chạy qua."""
         P = k['persp']; t0 = k['t0']; e = ease((t - t0) / P.get('in', 0.55))
-        yaw = P.get('yaw', 0) + (1 - e) * P.get('swing', 55) * (1 if P.get('yaw', 0) >= 0 else -1)
-        pitch = P.get('pitch', 0) + (1 - e) * P.get('swing_p', 0)
+        sg = 1 if P.get('yaw', 0) >= 0 else -1
+        hold = clamp((t - t0) / max(0.5, k['t1'] - t0))                   # xoay trôi nhẹ suốt lúc hiện → cảm giác khối thật trong không gian
+        yaw = P.get('yaw', 0) + (1 - e) * P.get('swing', 55) * sg - P.get('drift', 7) * sg * (hold - 0.5)
+        pitch = P.get('pitch', 0) + (1 - e) * P.get('swing_p', 0) + P.get('drift_p', 2.5) * (hold - 0.5)
         key = (k['main'], k.get('sub', ''), k.get('size', 100))
         if key not in self._blk: self._blk[key] = _block(k['main'].split('|'), k.get('sub', ''), k.get('size', 100), k.get('sub_size', int(k.get('size', 100) * 0.36)))
         blk = self._blk[key]
-        sp = persp_sprite(blk, yaw, pitch, P.get('depth', k.get('size', 100) * 0.16))
+        dg = 0.08 + 0.92 * ease((t - t0 - 0.2) / 0.55)                     # khối đùn dày dần ra phía sau
+        sp = persp_sprite(blk, yaw, pitch, P.get('depth', k.get('size', 100) * 0.22) * dg)
         x = W * k.get('x', 0.5) - sp['cx']; y = H * k.get('y', 0.4) - sp['cy']
         T.over(img, sp, x, y, min(1.0, e * 1.6) * ko)
         sh = (t - t0 - 0.6) / 0.8
         if 0 <= sh <= 1:                         # vệt sáng chéo chạy qua mặt khối
             band = np.clip(1 - np.abs(np.linspace(-1, 1, sp['w'])[None, :] * 3 - (sh * 6 - 3) + np.linspace(-0.6, 0.6, sp['h'])[:, None]), 0, 1) ** 2
-            T.over(img, dict(rgb=np.full((sp['h'], sp['w'], 3), 255, np.float32), a=band * sp['a'] * 0.45, w=sp['w'], h=sp['h']), x, y, ko)
+            T.over(img, dict(rgb=np.full((sp['h'], sp['w'], 3), (255, 246, 222), np.float32), a=band * sp['fa'] * 0.55, w=sp['w'], h=sp['h']), x, y, ko)
 
     def keywords(self, img, t, behind=False):
         for k in self.kw:
