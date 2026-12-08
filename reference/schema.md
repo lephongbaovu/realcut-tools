@@ -169,7 +169,7 @@ nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau ng�
 | `vip_reveal` | khí dâng → chốt cửa trầm + hợp âm ấm ngân (không chuông) — chữ về đẳng cấp/riêng tư: PHÒNG VIP, khu khách hàng thân thiết |
 | `thock` | tiếng "gõ" — mỗi thẻ pha lê liệt kê (tự thêm) |
 | `bubble` | tiếng "bóp" — mỗi điểm hiện trên bản đồ / VR360 (tự thêm trên bản đồ vệ tinh) |
-Tiếng nhấn chính 3–7/video, cách ≥ 2.5 s, không đè whoosh. Whoosh chuyển cảnh và tiếng chạy ranh tự thêm. Không "ting"/chuông nào khác.
+Tiếng nhấn chính 3–7/video, cách ≥ 2.5 s, không đè whoosh. Whoosh chuyển cảnh và tiếng chạy ranh tự thêm — MỌI đoạn vẽ viền ranh (chạy hết hay 1 phần, ghim mẫu E mọc khối) và mọi đường khoảng cách trên bản đồ vệ tinh lẫn VR360 đều có tiếng chạy ranh (VR360: `vrshot.shot` tự ghi `_sfx.json`; cảnh tự vẽ thì ghi `{'kind':'route','t','d'}`). Ranh trùng whoosh/shimmer → hạ tiếng nhấn, kiểm `levels`. Không "ting"/chuông nào khác.
 
 ## 8 · Âm thanh & đo
 - Mặc định (`mix.py`): nhạc "Life is a Dream" (Mixkit 837) chạy liền, tự tải, drop tự đặt lúc chốt giá; có lời nhạc ~15–17 dB dưới giọng, lúc ngừng tự dâng; giọng EQ rõ chữ + nén nhẹ; tổng −14 LUFS.
