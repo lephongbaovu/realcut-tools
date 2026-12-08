@@ -115,9 +115,29 @@ def scaled(sp, s):
     if abs(s - 1) < 1e-3:
         return sp
     w, h = max(1, int(sp['w'] * s)), max(1, int(sp['h'] * s))
-    return dict(rgb=cv2.resize(sp['rgb'], (w, h), interpolation=cv2.INTER_LINEAR),
-                a=cv2.resize(sp['a'], (w, h), interpolation=cv2.INTER_LINEAR),
-                base=int(sp['base'] * s), w=w, h=h, xoff=int(sp.get('xoff', 0) * s))
+    out = dict(rgb=cv2.resize(sp['rgb'], (w, h), interpolation=cv2.INTER_LINEAR),
+               a=cv2.resize(sp['a'], (w, h), interpolation=cv2.INTER_LINEAR),
+               base=int(sp['base'] * s), w=w, h=h, xoff=int(sp.get('xoff', 0) * s))
+    if 'fill' in sp and sp['fill'].shape == sp['a'].shape:
+        out['fill'] = cv2.resize(sp['fill'], (w, h), interpolation=cv2.INTER_LINEAR)
+    for k in ('auto', 'akey'):
+        if k in sp: out[k] = sp[k]
+    if 'gx' in sp: out['gx'] = int(sp['gx'] * s)
+    return out
+
+def chip(text, key, size, fill='moss', color=(255, 255, 255), tracking=0.12, padx=0.62, pady=0.52):
+    """Ô nhãn đặc (kiểu minimal): chữ IN HOA trong ô màu, không bo góc. base = baseline chữ trong ô."""
+    s = sprite(nfc(text), key, size, color, tracking=tracking)
+    px, py, cap = int(size * padx), int(size * pady), int(size * 0.73)
+    top = max(0, s['base'] - cap)                      # dấu cao (Ổ, Ế) vượt chữ hoa → nới ô lên trên
+    w, h = s['w'] + 2 * px, cap + 2 * py + top
+    fc = np.array(PALETTE.get(fill, fill) if isinstance(fill, str) else fill, np.float32)
+    rgb = np.empty((h, w, 3), np.float32); rgb[:] = fc
+    y0 = py + top + cap - s['base']
+    ta = np.zeros((h, w), np.float32); ta[y0:y0 + s['h'], px:px + s['w']] = s['a']
+    tr = np.zeros((h, w, 3), np.float32); tr[y0:y0 + s['h'], px:px + s['w']] = s['rgb']
+    rgb = rgb * (1 - ta[..., None]) + tr * ta[..., None]
+    return dict(rgb=rgb, a=np.ones((h, w), np.float32), base=py + top + cap, w=w, h=h, xoff=0)
 
 def over(dst, sp, x, y, opacity=1.0, amask=None):
     """Ghép sprite lên dst (uint8 HxWx3) tại góc trên-trái (x,y). amask: alpha bổ sung cùng cỡ sprite."""

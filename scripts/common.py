@@ -17,6 +17,8 @@ PALETTE = {
     'ink':       (38, 31, 26),      # nâu đen  #261F1A
     'wood':      (92, 66, 45),      # nâu gỗ   #5C422D
     'white':     (255, 255, 255),
+    'moss':      (31, 59, 50),      # xanh rêu ô nhãn — kiểu chữ "minimal" (anh Vũ chốt 8/12)  #1F3B32
+    'ink_green': (20, 28, 24),      # chữ tối khi nền quá sáng (minimal tự đổi)            #141C18
 }
 
 FONT_FILES = {                     # chỉ giữ font còn dùng (dọn 30/11/2026)
@@ -29,7 +31,10 @@ FONT_FILES = {                     # chỉ giữ font còn dùng (dọn 30/11/20
     'serif_xbi':    'PlayfairDisplay_800ExtraBold_Italic.ttf',   # chỉ còn ở kiểu "classic" cũ
     'business':     'Cinzel-SemiBold.ttf',              # watermark + nhãn hotline LE PHONG VU
     'lpv':          'LPVDisplay-Black.ttf',             # FONT RIÊNG anh Vũ: Be Vietnam Pro Black hẹp 90 % + nghiêng 7°
-    'display':      'LPVDisplay-Black.ttf',             # = font DUY NHẤT cho mọi chữ lớn
+    'display':      'LPVDisplay-Black.ttf',             # chữ lớn kiểu cũ "v2"; kiểu minimal (mặc định 8/12) đổi thành Inter SemiBold
+    'inter_semibold': 'Inter-SemiBold.ttf',             # minimal: chữ lớn, số, giá, ô nhãn
+    'inter_medium': 'Inter-Medium.ttf',                 # minimal: nhãn nhỏ IN HOA giãn chữ
+    'inter_bold':   'Inter-Bold.ttf',
 }
 
 def set_display_font(key):

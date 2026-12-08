@@ -1,7 +1,7 @@
-# Cấu trúc file dự án realcut (cập nhật 30/11/2026)
+# Cấu trúc file dự án realcut (cập nhật 8/12/2026)
 Mọi mốc = GIÂY của `cut.mp4` (sau 1.1× và cắt lặng) — tra bằng `realcut.py phrases DA`.
 Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. Mẫu đã duyệt: `templates/duan_*` (dự án), `templates/datnen_*` (lô 10×15, móc giá + đồ hoạ lô), `templates/eaning_*` (đất nền + bản đồ + extras) — chỉ mở khi cần xem một khoá.
-**Bỏ trống = mặc định đã chốt**: bộ chữ (vàng xước + bạch kim xước), font LPV Display, watermark, nhạc, mọi mức âm. Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
+**Bỏ trống = mặc định đã chốt**: bộ chữ **minimal** (Inter trắng phẳng, nhãn nhỏ IN HOA, ô nhãn xanh rêu, màu chữ tự đổi theo nền — chốt 8/12), watermark, nhạc, mọi mức âm. `"style": "v2"` = bộ chữ cũ vàng xước LPV + bạch kim (chỉ khi anh yêu cầu). Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
 
 ## 0 · Cách viết nhanh (đi lần lượt theo lời anh)
 1. Câu nói giá → `hook` · tên dự án → `wordmark` hoặc keyword `big: true` · ý anh nhấn → `keywords` · liệt kê nhấn mạnh → keyword `stack` zigzag · con số → thẻ `stat` · kích thước lô → `plot` · chương → thẻ `chapter` · câu "anh chị nào quan tâm…" → `hotline_card`. Không dùng hiệu ứng nào mà lời không có chỗ cho nó.
@@ -47,18 +47,26 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
  "wordmark": {"t0": 7.36, "t1": 8.56, "text": "ERA City", "label": "DỰ ÁN"},
 
  "keywords": [
-   {"t0": 8.55, "t1": 9.87, "main": "ƯU ĐÃI", "sub": "cực kỳ hấp dẫn", "pos": "top"},
-   {"t0": 14.1, "t1": 15.3, "main": "BẬC NHẤT", "size": 150, "anim": "slam", "sfx": "pop_punch"},
-   {"t0": 20.0, "t1": 21.4, "main": "CAM KẾT", "sub": "bàn giao đúng hạn", "anim": "wipe", "sfx": "shimmer_soft"},
+   {"t0": 8.55, "t1": 9.87, "main": "Ưu đãi", "sub": "cực kỳ hấp dẫn", "pos": "top"},
+   {"t0": 11.0, "t1": 13.2, "main": "Full thổ cư", "label": "Pháp lý", "chip": "Sổ riêng", "pos": "top"},
+   {"t0": 14.1, "t1": 15.3, "main": "Bậc nhất", "size": 150, "anim": "slam", "sfx": "pop_punch"},
+   {"t0": 20.0, "t1": 21.4, "main": "Cam kết", "sub": "bàn giao đúng hạn", "anim": "wipe", "sfx": "shimmer_soft"},
    {"t0": 30.1, "t1": 33.0, "main": "NHÌN THẤY", "stack": true, "x": 0.38, "y": 0.27, "size": 80, "pop": 0.2, "sfx": "thock"},
    {"t0": 60.2, "t1": 63.0, "main": "5×30", "stack": true, "small": true, "x": 0.62, "y": 0.33}
  ],
  //  pos: top = trên đỉnh đầu người nói (tự thu nhỏ nếu chạm mép) · bỏ trống trên B-roll = dải trên y 0.25
- //  size: cấp 1 = 150, cấp 2 = 112 (mặc định), zigzag = 80 · sub_size · y · y_sub · x · max_w (≤ 0.72)
+ //  MINIMAL (mặc định 8/12): main viết thường, hoa đầu ý + tên riêng ("Trung tâm Buôn Ma Thuột"; số giữ nguyên "5 × 30 m")
+//    label = nhãn ngữ cảnh nhỏ IN HOA ở TRÊN chữ lớn (chỉ khi lời có: "Pháp lý", "Vị trí") · sub = dòng nhỏ IN HOA ở DƯỚI, theo đúng lời
+//    chip = ô nhãn xanh rêu dưới cùng, 1–2 lần/video (FULL THỔ CƯ, số chương) · chip_fill (mặc định "moss")
+//    align: left (mặc định trên B-roll, lề x 0.11 = kw_lm) | center (mặc định trên người / zigzag / có x)
+//    anim bỏ trống = trồi lên từ sau mép (expo 0.55 s) · "fade" = mờ + nhích · slam | wipe | blur vẫn dùng được
+//    màu chữ TỰ ĐỘNG theo nền dưới chữ: tối/vừa → trắng + bóng mềm (vừa sáng: bóng đậm hơn) · rất sáng → chữ xanh đen #141C18
+//    legacy: true = vẽ mục này theo kiểu cũ
+//  size: cấp 1 = 150, cấp 2 = 112 (minimal tự giới hạn 124, big 150 nếu bỏ trống) · sub_size · y · y_sub · x · max_w (≤ 0.78)
  //  big: true = tên dự án cực to · layout: "stack3" = main / & / sub cùng cỡ
  //  anim: slam | wipe | blur (bỏ trống = hiện mờ + nhích lên) · anim_d · có anim thì bỏ pop
- //  strike: giây gạch ngang chữ lớn bằng vạch vàng (đi với sfx "swipe", sfx_t = strike)
- //  stack: true + x, y = dòng zigzag · small: true = chữ nhỏ bạch kim (ý phụ, không tiếng)
+ //  strike: giây gạch ngang chữ lớn (minimal: vạch trắng) (đi với sfx "swipe", sfx_t = strike)
+ //  stack: true + x, y = dòng zigzag · small: true = chữ nhỏ IN HOA giãn (ý phụ, không tiếng)
  //  sfx / sfx_t / sfx_db: tiếng nhấn gắn theo chữ (bảng mục 7)
 
  "plot": [                               // ĐỒ HOẠ LÔ ĐẤT ngang × dài, đúng tỉ lệ
@@ -68,10 +76,10 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
  ],
  "cards": [
    {"t": 26.8, "d": 2.8, "type": "stat", "value": "152", "unit": "căn", "label": "nhà phố thương mại", "y": 0.29},
-   {"t": 52.4, "d": 1.3, "type": "chapter", "num": "01", "text": "Vay ngân hàng", "y": 0.30},   // chỉ thẻ chương tối nền
+   {"t": 52.4, "d": 1.3, "type": "chapter", "num": "01", "text": "Vay ngân hàng", "y": 0.30},   // chỉ thẻ chương tối nền · minimal: ô số rêu + tên chương chữ lớn + gạch trắng
    {"t": 52.5, "d": 7.9, "type": "source", "text": "Theo CSBH của CĐT", "y": 0.185, "font": "medium_italic"}
  ],
- "hotline_card": {"t0": 46.46, "t1": 48.67, "number": "0949.435.499", "x": 0.80, "y": 0.20},   // nhãn LE PHONG VU (Cinzel) + số chữ lớn
+ "hotline_card": {"t0": 46.46, "t1": 48.67, "number": "0949.435.499", "x": 0.80, "y": 0.20},   // minimal: nhãn nhỏ "label" (mặc định LE PHONG VU) + số chữ lớn trắng + gạch mảnh, không thẻ kính
  "transitions": [[5.13, "zoom"], [26.80, "whip"]],
 
  "audio": {
@@ -81,7 +89,7 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
  }
 }
 ```
-Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt): `chips`, `quote`, `offer`, `stats`, `road`, `end`, `leaks`, `subs`, thẻ `label`/`spec`, `pos: "low"/"auto"`, `"style": "classic"`, `display_font`, `sub_color`.
+Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt): `chips`, `quote`, `offer`, `stats`, `road`, `end`, `leaks`, `subs`, thẻ `label`/`spec`, `pos: "low"/"auto"`, `"style": "classic"`/`"v2"`, `display_font`, `sub_color`, `big_material`, `sub_material`.
 
 ## 3 · Thứ tự vẽ mỗi khung
 nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau người qua matte) → wordmark → tối nền (thẻ chương) → đồ hoạ lô → từ khoá → hotline → chuyển cảnh → vệt sáng.

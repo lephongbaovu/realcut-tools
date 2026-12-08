@@ -19,7 +19,35 @@ MASK = {'on': False, 'm': None, 'skip': False}   # dùng cho qc.py: gom alpha m�
 
 # ─────────────────── tiện ích vẽ ───────────────────
 _over = T.over
+MIN = {'on': False}                       # kiểu chữ "minimal" (anh Vũ chốt 8/12/2026): Inter trắng phẳng + ô nhãn xanh rêu
+AUTO = {'dec': {}}                         # minimal: màu chữ tự chọn theo độ sáng nền dưới chữ (quyết định giữ suốt lần hiện)
+def _auto(dst, sp, x, y):
+    """→ 'light' (trắng + bóng mềm) · 'strong' (trắng + bóng đậm hơn, nền vừa sáng) · 'dark' (chữ xanh đen, nền rất sáng)"""
+    key = (sp.get('akey'), int(round(y / 90)))
+    d = AUTO['dec'].get(key)
+    if d is None or CUR['t'] - d[1] > 0.8 or CUR['t'] < d[1]:
+        f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+        Hh, Ww = dst.shape[:2]; x, y = int(round(x)), int(round(y))
+        x0, y0, x1, y1 = max(0, x), max(0, y), min(Ww, x + sp['w']), min(Hh, y + sp['h'])
+        mode = 'light'
+        if x1 > x0 and y1 > y0:
+            m = f[y0 - y:y1 - y, x0 - x:x1 - x] > 0.3
+            if m.sum() > 20:
+                px = dst[y0:y1, x0:x1][m].astype(np.float32)
+                L = float(np.percentile(px @ np.array([0.2126, 0.7152, 0.0722], np.float32), 70))
+                mode = 'dark' if L >= 182 else 'strong' if L >= 128 else 'light'
+        d = (mode, CUR['t'])
+    AUTO['dec'][key] = (d[0], CUR['t'])
+    return d[0]
+
 def _over_mask(dst, sp, x, y, opacity=1.0, amask=None):
+    if sp.get('auto'):
+        mode = _auto(dst, sp, x, y)
+        f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+        if mode == 'dark':
+            sp = dict(sp, rgb=np.broadcast_to(np.array(PALETTE['ink_green'], np.float32), sp['rgb'].shape), a=f)
+        elif mode == 'strong':
+            _over(dst, dict(sp, rgb=np.zeros_like(sp['rgb']), a=np.clip(sp['a'] - f, 0, 1) * 0.7), x, y, opacity, amask)
     _over(dst, sp, x, y, opacity, amask)
     if MASK['on'] and not MASK['skip'] and opacity > 0.05 and MASK['m'] is not None:
         h, w = sp['a'].shape; x, y = int(round(x)), int(round(y))
@@ -123,6 +151,21 @@ def G(text, font, size, pad=8, mat='gold', tracking=0.03):
     sh = np.roll(cv2.GaussianBlur(a, (0, 0), max(2, size * 0.05)), int(size * 0.03) + 1, axis=0)
     if mat == 'gold': mat = GOLD.get('mat', 'gold')
     MAT['cur'] = mat
+    if mat in ('minimal', 'minimal_sub'):          # chữ phẳng trắng + bóng rất mềm; màu đổi tự động lúc ghép (_auto)
+        trk = -0.02 if (mat == 'minimal' and tracking == 0.03) else tracking
+        b = T.sprite(T.nfc(text), font, size, 'white', tracking=trk)
+        P = max(pad, int(size * 0.16)); h, w = b['h'] + 2 * P, b['w'] + 2 * P
+        a = np.zeros((h, w), np.float32); a[P:P + b['h'], P:P + b['w']] = b['a']
+        dk = max(1, int(size * 0.03)) * 2 + 1
+        sh = cv2.GaussianBlur(cv2.dilate(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dk, dk))), (0, 0), max(2, size * 0.09))
+        sh = np.roll(sh, int(size * 0.035) + 1, axis=0) * (0.42 if mat == 'minimal' else 0.5)
+        al = a + sh * (1 - a)
+        rgb = np.empty((h, w, 3), np.float32); rgb[:] = (255, 255, 255)
+        rgb = (rgb * a[..., None] + np.array((8, 10, 9), np.float32) * (sh * (1 - a))[..., None]) / np.maximum(al[..., None], 1e-4)
+        sp = dict(rgb=rgb, a=np.clip(al, 0, 1), fill=a, base=b['base'] + P, w=w, h=h, xoff=b.get('xoff', 0) - P,
+                  auto=True, akey=(text, int(size), mat), gx=P)
+        if len(_gc) > 600: _gc.clear()
+        _gc[key] = sp; return sp
     if GOLD['style'] == 'polished' or mat != 'gold':   # thỏi vàng đặc khắc thành chữ (anh Vũ 21/11): mặt gương + vát cạnh + độ dày khối
         P = max(pad, int(size * 0.12)); h, w = base['h'] + 2 * P, base['w'] + 2 * P
         a = np.zeros((h, w), np.float32); a[P:P + base['h'], P:P + base['w']] = base['a']
@@ -186,7 +229,7 @@ def gline(img, text, font, size, cx, base, op, shim=None, anim=None):
         T.over(img, sp, cx - sp['w'] / 2, base - sp['base'], op, amask=am)
         return sp
     T.over(img, sp, cx - sp['w'] / 2, base - sp['base'], op)
-    if shim is not None and 0 <= shim <= 1:
+    if shim is not None and 0 <= shim <= 1 and not MIN['on']:
         T.over(img, shimmer(sp, shim), cx - sp['w'] / 2, base - sp['base'], 0.7 * op)
     return sp
 
@@ -315,11 +358,20 @@ class FX:
     def __init__(self, da):
         self.da = da
         self.A = load_json(os.path.join(da, 'ads.json'))
-        if self.A.get('style', 'v2') != 'classic':     # BỘ CHỮ MẶC ĐỊNH anh Vũ chốt 21/11 (ERA City tiến độ v22) — "style": "classic" = vàng nhũ cũ
+        sty = self.A.get('style', 'minimal')           # MẶC ĐỊNH 8/12: "minimal" · "v2" = vàng xước LPV + bạch kim (21/11) · "classic" = vàng nhũ cũ
+        MIN['on'] = sty == 'minimal'
+        if MIN['on']:                                  # Inter trắng phẳng, nhãn nhỏ IN HOA giãn, ô nhãn xanh rêu, màu chữ tự đổi theo nền
+            for k_, v_ in dict(gold_style='polished', big_material='minimal', sub_material='minimal_sub',
+                               display_font='inter_semibold', sub_font='inter_medium', sub_upper=True,
+                               sub_tracking=0.2, text_shadow=False, kw_scrim=0, kw_max_w=0.78).items():
+                self.A.setdefault(k_, v_)
+            PALETTE.update(gold=(255, 255, 255), gold_hi=(255, 255, 255), gold_lo=(214, 214, 210), cream=(250, 249, 246))   # mọi gạch/nét nhấn → trắng
+        elif sty != 'classic':     # bộ chữ 21/11 (ERA City tiến độ v22)
             for k_, v_ in dict(gold_style='polished', big_material='gold_brushed',
                                sub_material='platinum_brushed', sub_font='BeVietnamPro-Bold.ttf', sub_upper=True,
                                sub_tracking=0.24, sub_scale=0.84, text_shadow=False, kw_scrim=0, kw_max_w=0.72).items():
                 self.A.setdefault(k_, v_)
+        if sty != 'classic':
             for kw_ in self.A.get('keywords', []):     # chữ trên B-roll: dải trên vùng an toàn, cách mép (anh Vũ chốt)
                 if kw_.get('pos', 'low') == 'low' and 'y' not in kw_: kw_['y'] = self.A.get('kw_y', 0.25)
             for c_ in self.A.get('cards', []):         # chỉ thẻ chương làm tối nền; thẻ số không tối
@@ -408,7 +460,7 @@ class FX:
         T.over(img, spx, W / 2 - spx['w'] / 2 + (full['w'] - sp['w']) * 0 , base - spx['base'], min(1, (t - p0) / 0.11) * fo)
         for ts in ((p0 + cd + 0.05) if cd else (p0 + 0.21), h.get('behind_until', p0 + 1.8) + 0.05):
             ks = (t - ts) / 0.7
-            if 0 <= ks <= 1:
+            if 0 <= ks <= 1 and not MIN['on']:
                 sh = shimmer(sp, ks); sh = T.scaled(sh, sc) if sc != 1 else sh
                 T.over(img, sh, W / 2 - sh['w'] / 2, base - sh['base'], 0.8 * fo)
 
@@ -527,8 +579,10 @@ class FX:
                 else:                               # tự đặt ngay trên đỉnh đầu, không che đầu
                     ht = self.head_top(t0, t1)
                     bottom = (sz * 0.5 + ssz * 0.28) if sub else sz * 0.26
+                    if MIN['on']:
+                        ls_ = max(28, min(42, sz * 0.25)); bottom = sz * 0.24 + (ls_ * 1.75 if sub else 0) + (ls_ * 2.6 if k.get('chip') else 0)
                     by = H * 0.272 if ht is None else min(H * 0.36, ht - 36 - bottom)
-                    while by - sz * 0.98 < H * SAFE[1] and sz > 90:   # chạm mép trên vùng an toàn → thu chữ
+                    while by - sz * (1.25 if (MIN['on'] and k.get('label')) else 0.98) < H * SAFE[1] and sz > 90:   # chạm mép trên vùng an toàn → thu chữ
                         sz -= 6; by = min(by + 3, H * 0.36)
                 sy = H * k['y_sub'] if 'y_sub' in k else by + sz * 0.5   # y_sub < y → dòng phụ nằm TRÊN chữ lớn
             elif md == 'bright':
@@ -568,6 +622,10 @@ class FX:
                 T.over(img, sp_, kx + sz * 0.46 * trk - sp_['w'] / 2, by - sp_['base'] + (1 - a) * 8, op)
                 if not k.get('stack'): return
                 continue
+            if MIN['on'] and not k.get('legacy'):
+                self.kw_min(img, k, t, md, sz, by, ko, st)
+                if not k.get('stack'): return
+                continue
             an = k.get('anim'); ad = k.get('anim_d', {'slam': 0.24, 'blur': 0.45, 'wipe': 0.5}.get(an, 0.4))
             if an: a = 1.0 if an in ('wipe', 'blur') else min(1.0, (t - t0) / 0.08); op = a * ko
             gline(img, main, 'display', sz, kx, by + ((1 - a) * 10 if not an else 0), op * (1 - 0.4 * st), (t - t0 - 0.12 - (ad if an else 0)) / 0.7,
@@ -601,6 +659,62 @@ class FX:
                         T.hline(img, L_ - 22 - lw, ym, lw, 2, 'gold', kk)
                         T.hline(img, R_ + 22, ym, lw, 2, 'gold', kk)
             if not k.get('stack'): return       # stack: true = xếp chồng nhiều từ khoá cùng lúc (mỗi dòng y riêng), vd liệt kê nhấn mạnh
+
+    # —— 3m · TỪ KHOÁ KIỂU MINIMAL (anh Vũ chốt 8/12): label nhỏ ở TRÊN (tuỳ chọn) · chữ lớn Inter · sub nhỏ IN HOA ở DƯỚI · ô nhãn xanh rêu ——
+    def _rise(self, img, sp, x, base, p, op, clip_pad):
+        """chữ trồi lên từ sau một mép che vô hình (expo) — x = mép trái glyph"""
+        q = 1.0 if p >= 1 else (0.0 if p <= 0 else 1 - 2 ** (-10 * p))
+        if q <= 0 or op <= 0: return
+        dy = (1 - q) * clip_pad * 1.25
+        top = base - sp['base'] + dy
+        am = None
+        if dy > 0.5:
+            ys = top + np.arange(sp['h'], dtype=np.float32)
+            am = np.clip((base + clip_pad * 0.32 - ys) / 3.0, 0, 1)[:, None].repeat(sp['w'], 1).astype(np.float32)
+        T.over(img, sp, x - sp.get('gx', 0), top, op, amask=am)
+
+    def kw_min(self, img, k, t, md, sz, by, ko, st):
+        t0 = k['t0']; main, sub, chp, lab = k['main'], k.get('sub', ''), k.get('chip', ''), k.get('label', '')
+        an = k.get('anim')
+        align = k.get('align') or ('left' if (md != 'top' and 'x' not in k and not k.get('stack')) else 'center')
+        if 'size' not in k and not k.get('pop'): sz = min(sz, 150 if k.get('big') else 124)
+        sz = fit(main, 'display', sz, W * k.get('max_w', self.A.get('kw_max_w', 0.78)))
+        sp = G(main, 'display', sz)
+        gw = sp['w'] - 2 * sp.get('gx', 0)                # bề rộng glyph thật (bỏ lề bóng)
+        lx = W * k.get('lm', self.A.get('kw_lm', 0.11)) if align == 'left' else W * k.get('x', 0.5) - gw / 2
+        lsz = k.get('sub_size', max(28, min(42, sz * 0.25)))
+        trk = k.get('sub_tracking', self.A.get('sub_tracking', 0.2)); sf = self.A.get('sub_font', 'inter_medium')
+        def small(txt, base, delay):
+            ls = G(txt.upper(), sf, lsz, mat='minimal_sub', tracking=trk)
+            lgw = ls['w'] - 2 * ls.get('gx', 0)
+            lxx = lx if align == 'left' else W * k.get('x', 0.5) - lgw / 2 + lsz * trk / 2
+            self._rise(img, ls, lxx, base, (t - t0 - delay) / 0.45, ko, lsz)
+        if lab: small(lab, by - sz * 0.78 - lsz * 0.6, 0.0)          # label: nhãn ngữ cảnh ở trên (PHÁP LÝ, VỊ TRÍ…)
+        p = (t - t0 - (0.08 if lab else 0)) / k.get('anim_d', 0.55)
+        if an in ('slam', 'blur', 'wipe'):
+            ad = k.get('anim_d', {'slam': 0.24, 'blur': 0.45, 'wipe': 0.5}[an])
+            s2, am = _anim_sprite(sp, an, (t - t0) / ad)
+            T.over(img, s2, lx + gw / 2 - s2['w'] / 2, by - s2['base'], ko * (1 - 0.4 * st) * (1 if an != 'slam' else min(1, (t - t0) / 0.08)), amask=am)
+        elif an == 'fade':
+            e = ease((t - t0) / 0.4); T.over(img, sp, lx - sp.get('gx', 0), by - sp['base'] + (1 - e) * sz * 0.15, e * ko)
+        else:
+            self._rise(img, sp, lx, by, p, ko * (1 - 0.4 * st), sz)
+        if st > 0:
+            T.hline(img, lx - gw * 0.03, by - sz * 0.34, gw * 1.06 * st, max(5, int(sz * 0.06)), 'white', ko)
+        yb = by + sz * 0.24
+        if sub:                                            # sub: dòng nhỏ IN HOA ngay dưới, giữ đúng thứ tự lời nói
+            yb += lsz * 1.45; small(sub, yb, 0.15)
+        # ô nhãn xanh rêu ở dưới
+        if chp:
+            csz = k.get('chip_size', max(26, min(36, sz * 0.22)))
+            c = T.chip(chp.upper(), 'inter_semibold', csz, k.get('chip_fill', self.A.get('chip_fill', 'moss')), tracking=0.12)
+            cx_ = lx if align == 'left' else W * k.get('x', 0.5) - c['w'] / 2
+            pc = (t - t0 - 0.35) / 0.45
+            if pc > 0:
+                q = 1 if pc >= 1 else 1 - 2 ** (-10 * pc)
+                xs = np.arange(c['w'], dtype=np.float32)
+                am = np.clip((q * c['w'] - xs) / 4, 0, 1)[None, :].repeat(c['h'], 0).astype(np.float32)
+                T.over(img, c, cx_, yb + lsz * 0.75, ko, amask=am)
 
     # —— 3a · PHỤ ĐỀ KIỂU VUCUT (anh Vũ 21/11): cả câu theo lời, chữ thường nhỏ + từ khoá to vàng cùng dòng, hiện từng chữ ——
     def subs(self, img, t):
@@ -732,6 +846,19 @@ class FX:
         if not hc or not (hc['t0'] - 0.02 <= t <= hc['t1'] + 0.3): return
         k = ease((t - hc['t0']) / 0.35); op = k * (1 - eio((t - hc['t1']) / 0.3))
         if op <= 0: return
+        if MIN['on']:                                  # minimal: nhãn nhỏ + số lớn trắng + gạch mảnh, không thẻ kính/viền vàng
+            nsz = hc.get('size', 96 if hc.get('size', 42) <= 42 else hc['size'])
+            num = G(hc['number'], 'display', nsz)
+            lab = G(hc.get('label', 'LE PHONG VU').upper(), self.A.get('sub_font', 'inter_medium'), hc.get('label_size', 30), mat='minimal_sub', tracking=0.2)
+            if 'y' in hc: base = H * hc['y']
+            else:
+                ht = self.head_top(hc['t0'], hc['t1']); base = (H * 0.30 if ht is None else ht - 70)
+                base = max(H * SAFE[1] + nsz * 1.3, base)
+            cx = W * hc.get('x', 0.5); gw = num['w'] - 2 * num['gx']; lw = lab['w'] - 2 * lab['gx']
+            self._rise(img, lab, cx - lw / 2 + 3, base - nsz * 0.78 - 30, (t - hc['t0']) / 0.45, op, 30)
+            self._rise(img, num, cx - gw / 2, base, (t - hc['t0'] - 0.08) / 0.55, op, nsz)
+            T.hline(img, cx - 50 * k, base + nsz * 0.22 + 8, 100 * k, 3, 'white', op * 0.8)
+            return
         num = G(hc['number'], hc.get('font', 'display'), hc.get('size', 42))
         lab = S(hc.get('label', 'LE PHONG VU').upper(), hc.get('label_font', 'business'), hc.get('label_size', 24), 'white', hc.get('label_tracking', 0.32), 0.5)   # nhãn = tên anh Vũ, font watermark (chốt 21/11)
         pad = hc.get('pad', 110 if hc.get('size', 42) > 70 else 40); pw = max(num['w'], lab['w']) + pad; ph = lab['h'] + num['h'] + pad * 0.55

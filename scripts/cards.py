@@ -86,6 +86,23 @@ class Cards:
     def d_chapter(self, img, t, c):
         u = self.u; e = T.env(t, c['t'], c['t'] + c['d'], 0.35, 0.3)
         k = T.ease_out((t - c['t']) / 0.6)
+        import sys
+        m = sys.modules.get('__main__')
+        if not hasattr(m, 'MIN'):
+            import adsfx as m
+        if m.MIN['on']:                      # minimal (8/12): ô số chương xanh rêu + tên chương chữ lớn + gạch trắng mảnh
+            cy = self.H * c.get('y', 0.40)
+            txt = T.nfc(c['text']); sz = T.fit_size(txt, 'display', u * c.get('size', 0.10), self.W * 0.82)
+            ch = T.chip(c.get('num', ''), 'inter_semibold', u * 0.034, 'moss', tracking=0.08, padx=0.7)
+            q = T.ease_out((t - c['t']) / 0.4)
+            xs = np.arange(ch['w'], dtype=np.float32)
+            am = np.clip((q * ch['w'] - xs) / 4, 0, 1)[None, :].repeat(ch['h'], 0).astype(np.float32)
+            T.over(img, ch, (self.W - ch['w']) / 2, cy - sz * 0.78 - u * 0.04 - ch['h'], e, amask=am)
+            sp = m.G(txt, 'display', sz); gw = sp['w'] - 2 * sp['gx']
+            m.FX._rise(None, img, sp, (self.W - gw) / 2, cy, (t - c['t'] - 0.12) / 0.55, e, sz)
+            lw = u * 0.10 * T.ease_out((t - c['t'] - 0.45) / 0.4)
+            T.hline(img, (self.W - lw) / 2, cy + u * 0.035, lw, 3, 'white', e * 0.8)
+            return
         num = self.S('cn', c.get('num', ''), c.get('num_font', 'display'), u * 0.15, 'gold')          # LPV (anh Vũ chốt 21/11)
         num = self._gold(c.get('num', ''), c.get('num_font', 'display'), u * 0.15) or num
         txt = self.S('ct', T.nfc(c['text']).upper(), c.get('text_font', 'display'), u * 0.05, 'cream', tracking=0.06)
