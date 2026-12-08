@@ -24,6 +24,9 @@ PIN_IN, BORDER, MIN = (255, 250, 235), (236, 196, 104), False
 def set_colors(name):
     """minimal (8/12): đường đi/vòng sáng/viền trắng, ghim trắng chấm xanh rêu — khớp kiểu chữ minimal"""
     global GOLD, GOLD_HI, CREAM, PIN_IN, BORDER, MIN
+    if name == 'ingot':                    # vàng thỏi (8/12): đường đi/vòng sáng/viền vàng, ghim vàng lõi đồng
+        GOLD, GOLD_HI, PIN_IN, BORDER, MIN = (214, 158, 60), (255, 236, 178), (110, 70, 20), (214, 158, 60), True
+        CREAM = (255, 236, 178)
     if name == 'minimal':
         GOLD, GOLD_HI, PIN_IN, BORDER, MIN = (255, 255, 255), (255, 255, 255), PALETTE['moss'], (255, 255, 255), True
         CREAM = PALETTE['cream']

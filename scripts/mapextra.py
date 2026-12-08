@@ -312,6 +312,7 @@ def main():
     global GOLD
     from common import apply_style
     sty = apply_style(da); mapfx.set_colors(sty)
+    if sty == 'ingot': GOLD = (60, 158, 214)   # BGR — vàng thỏi (8/12)
     if sty == 'minimal': GOLD = (255, 255, 255)   # BGR — viền/dây nối/vòng sáng trắng, khớp chữ minimal
     X = load_json(os.path.join(da, 'extras.json'), None)
     if not X: sys.exit('Chưa có DA/extras.json — xem reference/schema.md mục 9')

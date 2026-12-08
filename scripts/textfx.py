@@ -82,6 +82,11 @@ def sprite(text, key, size, color='cream', tracking=0.0, shadow=0.0, glow=0.0):
     """color: tên trong PALETTE, (r,g,b) hoặc 'gold' (gradient vàng đồng)."""
     a, base, xoff = _mask(text, key, size, tracking)
     h, w = a.shape
+    if STYLE.get('name') == 'ingot':                  # vàng thỏi xước / vàng hồng xước (anh Vũ 8/12): mọi chữ trên bản đồ, thẻ, đồ hoạ
+        from ingot import ingot as _ing
+        P = max(4, int(size * 0.16)); a2 = np.pad(a, P)
+        rgb, al = _ing(a2, STYLE.get('tone', 'gold'), key=(text, key, int(size), tracking))
+        return dict(rgb=rgb, a=al, base=base + P, w=a2.shape[1], h=a2.shape[0], xoff=xoff - P)
     if STYLE.get('name') == 'minimal' and color in ('gold', 'gold_soft', 'gold_hi'):
         color = 'white'                                   # minimal (8/12): không chữ vàng ở bất kỳ đâu
     if color == 'gold':
@@ -204,7 +209,12 @@ def pin_icon(size, color='gold'):
     cv2.circle(m, (cx, cy), int(r * 0.42), 0, -1, cv2.LINE_AA)
     a = cv2.resize(m, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     rgb = gradient(s, s, PALETTE['gold_hi'], PALETTE['gold'], PALETTE['gold_lo']) if color == 'gold' else np.full((s, s, 3), PALETTE.get(color, color), np.float32)
-    if STYLE.get('name') == 'minimal':               # ghim trắng, lỗ giữa lấp xanh rêu (8/12)
+    if STYLE.get('name') == 'ingot':                 # ghim vàng thỏi: thân gradient vàng, lõi đồng tối (8/12)
+        rgb = gradient(s, s, (255, 236, 170), (222, 170, 70), (150, 96, 28))
+        h_ = np.zeros((S, S), np.uint8); cv2.circle(h_, (cx, cy), int(r * 0.42), 255, -1, cv2.LINE_AA)
+        h_ = cv2.resize(h_, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        rgb = rgb * (1 - h_[..., None]) + np.array((110, 70, 20), np.float32) * h_[..., None]; a = np.maximum(a, h_)
+    elif STYLE.get('name') == 'minimal':               # ghim trắng, lỗ giữa lấp xanh rêu (8/12)
         h_ = np.zeros((S, S), np.uint8); cv2.circle(h_, (cx, cy), int(r * 0.42), 255, -1, cv2.LINE_AA)
         h_ = cv2.resize(h_, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
         rgb = rgb * (1 - h_[..., None]) + np.array(PALETTE['moss'], np.float32) * h_[..., None]; a = np.maximum(a, h_)

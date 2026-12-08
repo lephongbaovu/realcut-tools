@@ -1,7 +1,7 @@
 # Cấu trúc file dự án realcut (cập nhật 8/12/2026)
 Mọi mốc = GIÂY của `cut.mp4` (sau 1.1× và cắt lặng) — tra bằng `realcut.py phrases DA`.
 Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. Mẫu đã duyệt: `templates/duan_*` (dự án), `templates/datnen_*` (lô 10×15, móc giá + đồ hoạ lô), `templates/eaning_*` (đất nền + bản đồ + extras) — chỉ mở khi cần xem một khoá. Mẫu làm thời chữ v2 nên từ khoá viết IN HOA; kiểu minimal viết thường, hoa đầu ý + tên riêng.
-**Bỏ trống = mặc định script** (bộ chữ minimal). **Từ 8/12 anh Vũ chốt bộ VÀNG THỎI XƯỚC (mục 2b) — luôn ghi các khoá đó.** Cũ: (Inter trắng phẳng, nhãn nhỏ IN HOA, ô nhãn xanh rêu, màu chữ tự đổi theo nền — chốt 8/12), watermark, nhạc, mọi mức âm. `"style": "v2"` = bộ chữ cũ vàng xước LPV + bạch kim (chỉ khi anh yêu cầu). Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
+**Bỏ trống = mặc định script = bộ VÀNG THỎI XƯỚC (mục 2b, `style` mặc định `ingot` từ 8/12) cho chữ, ghim, đường, ranh, bản đồ, extras.** `"style": "minimal"` = bộ trắng cũ. Ghi chú cũ: (Inter trắng phẳng, nhãn nhỏ IN HOA, ô nhãn xanh rêu, màu chữ tự đổi theo nền — chốt 8/12), watermark, nhạc, mọi mức âm. `"style": "v2"` = bộ chữ cũ vàng xước LPV + bạch kim (chỉ khi anh yêu cầu). Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
 
 ## 0 · Cách viết nhanh (đi lần lượt theo lời anh)
 1. Câu nói giá → `hook` · tên dự án → `wordmark` hoặc keyword `big: true` · ý anh nhấn → `keywords` · liệt kê nhấn mạnh → keyword `stack` zigzag · con số → thẻ `stat` · kích thước lô → `plot` · chương → thẻ `chapter` · câu "anh chị nào quan tâm…" → `hotline_card`. Không dùng hiệu ứng nào mà lời không có chỗ cho nó.
@@ -92,7 +92,7 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
 Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt): `chips`, `quote`, `offer`, `stats`, `road`, `end`, `leaks`, `subs`, thẻ `label`/`spec`, `pos: "low"/"auto"`, `"style": "classic"`/`"v2"`, `display_font`, `sub_color`, `big_material`, `sub_material`.
 
 
-## 2b · Bộ chữ VÀNG THỎI XƯỚC (mặc định từ 8/12/2026 — video Làng Lò 717) — khoá ads.json gốc
+## 2b · Bộ chữ VÀNG THỎI XƯỚC (mặc định từ 8/12/2026 — video Làng Lò 717) — script tự đặt các khoá dưới (ghi ra để đổi)
 ```json
 "text_ingot": "gold", "display_font": "lpv", "sub_font": "lpv", "sub_scale": 1.12, "sub_tracking": 0.14,
 "text_light": true, "text_neg_all": false, "text_neg_auto": false, "text_sub_gold": false

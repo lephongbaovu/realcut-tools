@@ -37,14 +37,18 @@ FONT_FILES = {                     # chỉ giữ font còn dùng (dọn 30/11/20
     'inter_bold':   'Inter-Bold.ttf',
 }
 
-STYLE = {'name': 'minimal'}
+STYLE = {'name': 'ingot', 'tone': 'gold'}
 
 def apply_style(da=None, name=None):
     """Bộ nhận diện chung cho chữ + bản đồ: 'minimal' (mặc định 8/12 — Inter trắng, nét nhấn trắng, ghim trắng chấm xanh rêu)
     · 'v2'/'classic' = vàng cũ. Đọc "style" trong DA/ads.json nếu không truyền name."""
     if name is None:
-        name = ((load_json(os.path.join(da, 'ads.json'), {}) or {}) if da else {}).get('style', 'minimal')
+        A_ = ((load_json(os.path.join(da, 'ads.json'), {}) or {}) if da else {})
+        name = A_.get('style', 'ingot')
     STYLE['name'] = name
+    if name == 'ingot':                               # MẶC ĐỊNH 8/12/2026 (Làng Lò 717): vàng thỏi xước cho chữ + ghim + đường + ranh
+        PALETTE.update(gold=(222, 170, 70), gold_hi=(255, 236, 170), gold_lo=(150, 96, 28), cream=(255, 236, 178))
+        FONT_FILES.update(display='LPVDisplay-Black.ttf', semibold='LPVDisplay-Black.ttf', medium='LPVDisplay-Black.ttf')
     if name == 'minimal':
         PALETTE.update(gold=(255, 255, 255), gold_hi=(255, 255, 255), gold_lo=(214, 214, 210), cream=(250, 249, 246))
         FONT_FILES.update(display='Inter-SemiBold.ttf', semibold='Inter-SemiBold.ttf', medium='Inter-Medium.ttf')

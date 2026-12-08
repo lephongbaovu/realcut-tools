@@ -294,6 +294,12 @@ def _gold_side(a, size):
     return acc, col / np.maximum(acc, 1e-4)[..., None]
 
 def G(text, font, size, pad=8, mat='gold', tracking=0.03):
+    from common import STYLE as _ST
+    _sv = _ST.get('name'); _ST['name'] = 'minimal' if _sv == 'ingot' else _sv
+    try: return _G(text, font, size, pad, mat, tracking)
+    finally: _ST['name'] = _sv
+
+def _G(text, font, size, pad=8, mat='gold', tracking=0.03):
     """chữ VÀNG NHŨ: gradient vàng + hạt nhũ lấp lánh (đổi pha 5 lần/s) + bóng mềm rất nhẹ — không viền."""
     ph = int(CUR['t'] * 5) % 3 if GOLD['style'] != 'polished' else 0
     key = (text, font, int(size), ph, GOLD['style'], GOLD.get('shadow'), mat, tracking, GOLD.get('mat'))
@@ -511,7 +517,18 @@ class FX:
     def __init__(self, da):
         self.da = da
         self.A = load_json(os.path.join(da, 'ads.json'))
-        sty = self.A.get('style', 'minimal')           # MẶC ĐỊNH 8/12: "minimal" · "v2" = vàng xước LPV + bạch kim (21/11) · "classic" = vàng nhũ cũ
+        sty = self.A.get('style', 'ingot')
+        if sty == 'ingot':                             # MẶC ĐỊNH 8/12/2026: vàng thỏi xước + vàng hồng xước (LPV Display) cho mọi chữ/đồ hoạ
+            for k_, v_ in dict(text_ingot='gold', display_font='lpv', sub_font='lpv', sub_scale=1.12, sub_tracking=0.14, text_light=True).items():
+                self.A.setdefault(k_, v_)
+            for k_ in self.A.get('keywords', []):
+                if k_.get('chip') and not k_.get('sub'): k_['sub'] = k_.pop('chip')      # không ô nhãn xanh rêu
+                else: k_.pop('chip', None)
+            hc_ = self.A.get('hotline_card')
+            if hc_:
+                for k_, v_ in dict(label_font='business', label_burg=True, label_size=44, label_tracking=0.32, rule_color=[214, 158, 60], tone='gold').items(): hc_.setdefault(k_, v_)
+            self._ingot = True
+            sty = 'minimal'           # MẶC ĐỊNH 8/12: "minimal" · "v2" = vàng xước LPV + bạch kim (21/11) · "classic" = vàng nhũ cũ
         MIN['on'] = sty == 'minimal'
         if not MIN['on']: apply_style(name=sty)        # v2/classic: giữ vàng (STYLE dùng chung với textfx/bản đồ)
         if MIN['on']:                                  # Inter trắng phẳng, nhãn nhỏ IN HOA giãn, ô nhãn xanh rêu, màu chữ tự đổi theo nền
@@ -519,7 +536,7 @@ class FX:
                                display_font='inter_semibold', sub_font='inter_medium', sub_upper=True,
                                sub_tracking=0.2, text_shadow=False, kw_scrim=0, kw_max_w=0.78).items():
                 self.A.setdefault(k_, v_)
-            apply_style(name='minimal')
+            apply_style(name='ingot' if getattr(self, '_ingot', False) else 'minimal')
             TFX['grad'] = self.A.get('text_grad'); TFX['nodark'] = bool(self.A.get('text_light', False)); TFX['negauto'] = bool(self.A.get('text_neg_auto', False)); TFX['burg_grad'] = self.A.get('text_burg'); TFX['halo'] = bool(self.A.get('text_halo', False)); TFX['negall'] = bool(self.A.get('text_neg_all', False)); TFX['subgold'] = bool(self.A.get('text_sub_gold', False)); TFX['ingot'] = self.A.get('text_ingot')      # [[r,g,b],[r,g,b]] chữ lớn gradient (anh Vũ 8/12)                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
         elif sty != 'classic':     # bộ chữ 21/11 (ERA City tiến độ v22)
             for k_, v_ in dict(gold_style='polished', big_material='gold_brushed',
