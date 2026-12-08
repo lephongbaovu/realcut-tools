@@ -41,6 +41,17 @@ def _auto(dst, sp, x, y):
     AUTO['dec'][key] = (d[0], CUR['t'])
     return d[0]
 
+import unicodedata as _ud
+_ROSE_WORDS = ['homestay', 'nghỉ dưỡng', 'nghi duong', 'trải nghiệm', 'cảm nhận', 'nhìn thấy', 'sống', 'ở ngay', 'vào ở', 'an cư', 'đi bộ', 'du lịch',
+               'văn hoá', 'văn hóa', 'ẩm thực', 'lưu trú', 'thương lượng', 'thư giãn', 'bình yên', 'yên tĩnh', 'riêng tư', 'xanh', 'chữa lành',
+               'tận hưởng', 'gia đình', 'cộng đồng', 'nghề', 'ngư dân', 'biển xanh', 'kinh doanh', 'vận hành', 'tiện nghi', 'mới', 'đẹp',
+               'thoáng', 'view', 'bản sắc', 'tốt nhất', 'đáng sống', 'hạnh phúc', 'mơ ước', 'sang trọng', 'đẳng cấp', 'phong cách']
+def auto_tone(k):
+    """tự gán tông (anh Vũ 8/12): có số / thông tin cứng → 'gold' (vàng thỏi xước); cảm xúc, trải nghiệm, lối sống → 'rose' (vàng hồng xước)"""
+    t = _ud.normalize('NFC', ' '.join(str(k.get(x, '')) for x in ('main', 'sub', 'label'))).lower()
+    if any(c.isdigit() for c in str(k.get('main', ''))): return 'gold'
+    return 'rose' if any(w in t for w in _ROSE_WORDS) else 'gold'
+
 TFX = {'grad': None, 'neg': False, 'nodark': False}
 _haloc = {}
 def _halo(sp, f):
@@ -851,7 +862,7 @@ class FX:
         T.over(img, sp, x - sp.get('gx', 0), top, op, amask=am)
 
     def kw_min(self, img, k, t, md, sz, by, ko, st):
-        TFX['neg'] = bool(k.get('neg')); TFX['noneg'] = k.get('neg') is False; TFX['shine'] = bool(k.get('shine')); TFX['tone'] = k.get('tone'); TFX['burg'] = bool(k.get('burg')); na = TFX.get('negauto')
+        TFX['neg'] = bool(k.get('neg')); TFX['noneg'] = k.get('neg') is False; TFX['shine'] = bool(k.get('shine')); TFX['tone'] = k.get('tone') or auto_tone(k); TFX['burg'] = bool(k.get('burg')); na = TFX.get('negauto')
         if k.get('neg') is False: TFX['negauto'] = False
         try: self._kw_min(img, k, t, md, sz, by, ko, st)
         finally: TFX['neg'] = False; TFX['noneg'] = False; TFX['shine'] = False; TFX['tone'] = None; TFX['burg'] = False; TFX['negauto'] = na

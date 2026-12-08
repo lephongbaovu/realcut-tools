@@ -98,6 +98,7 @@ Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt)
 "text_light": true, "text_neg_all": false, "text_neg_auto": false, "text_sub_gold": false
 ```
 - Mọi chữ lớn + nhỏ: font LPV Display, chất liệu vàng thỏi xước (`scripts/ingot.py`: vân xước ngang, dải phản chiếu chéo, vát cạnh bắt sáng góc trên trái, độ dày khối đồng tối, bóng đổ).
+- **Tông tự gán** (`auto_tone` trong adsfx.py): chữ lớn có số → vàng thỏi; có từ cảm xúc/trải nghiệm/lối sống (homestay, nghỉ dưỡng, ở ngay, đi bộ, du lịch, văn hoá, ẩm thực, thương lượng, mới, đẹp…) → vàng hồng; còn lại vàng thỏi. Ghi `tone` chỉ khi muốn đè.
 - Từng keyword `"tone": "gold"` (thông tin cứng: tên, số, giá, diện tích, mặt tiền, hotline) | `"rose"` (vàng hồng xước: cảm xúc/trải nghiệm — homestay, nghỉ dưỡng, ở ngay, đi bộ ra biển, thương lượng). Móc giá `hook.tone`, hotline `hotline_card.tone`.
 - Vệt sáng chỉ ở 3–4 điểm nhấn: keyword `"shine": true`, `hook.shine`.
 - Không ô nhãn xanh rêu (`chip` → đổi thành `sub`). Gạch dưới hotline `hotline_card.rule_color: [214,158,60]`.
