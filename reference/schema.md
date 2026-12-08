@@ -92,12 +92,6 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
 Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt): `chips`, `quote`, `offer`, `stats`, `road`, `end`, `leaks`, `subs`, thẻ `label`/`spec`, `pos: "low"/"auto"`, `"style": "classic"`/`"v2"`, `display_font`, `sub_color`, `big_material`, `sub_material`.
 
 
-## 2c · LIỆT KÊ = THẺ PHA LÊ (mặc định 8/12)
-- Mọi keyword `"stack": true` → thẻ pha lê (kính trong, ánh sáng chéo, viền vát) + chữ LPV vàng hồng xước + tiếng `thock` (tự thêm). Cùng `t1` = một nhóm: script tự xếp so le trái/phải từ y 0.215, bước 0.066, `size` 62 — chỉ cần `t0` (đúng lúc nói), `t1`, `main`. Ghi `x`/`y`/`size` khi muốn đè.
-
-## 2d · BẢN ĐỒ — GHIM LÔ MẪU E (mặc định 8/12)
-- `map.json` → `home.poly`: ranh lô `[[lat, lon], …]` theo sổ → ranh chạy viền vàng, khối kính mọc lên, nhãn nổi; `home.tag` (nhãn nhỏ, vd "Lô góc"), `home.area` (vd "362 m²"), `home.h_px` (chiều cao khối, mặc định 85). Không có `poly` → chấm vàng + que + nhãn. Mỗi điểm tiện ích hiện → tiếng `bubble` ("bóp", tự thêm). Bản VR360 dùng cùng ghim (`scripts/vr360/ov.py`). Có tour VR360 → dùng VR360; không có → bản đồ vệ tinh.
-
 ## 2b · Bộ chữ VÀNG THỎI XƯỚC (mặc định từ 8/12/2026 — video Làng Lò 717) — script tự đặt các khoá dưới (ghi ra để đổi)
 ```json
 "text_ingot": "gold", "display_font": "lpv", "sub_font": "lpv", "sub_scale": 1.12, "sub_tracking": 0.14,
@@ -111,6 +105,12 @@ Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt)
 - LE PHONG VU cuối: `hotline_card`: `"label_font": "business", "label_burg": true, "label_size": 44, "label_tracking": 0.32` (font watermark, đỏ rượu vang + vệt vàng ánh kim).
 - Đồ hoạ VR/flycam (`scripts/vr360/ov.py`): ranh lô, ghim, que, đường đi, vòng lan đều tông vàng (`LGOLD`, `LWHITE` = vàng nhạt); chữ trong đồ hoạ cũng vàng thỏi (`INGOT['tone']`, cảnh tiện ích/homestay/thẻ pha lê dùng `rose`).
 - Mẫu đầy đủ: `templates/langlo_ads.json`, `templates/langlo_edit.json`.
+
+## 2c · LIỆT KÊ = THẺ PHA LÊ (mặc định 8/12)
+- Mọi keyword `"stack": true` → thẻ pha lê (kính trong, ánh sáng chéo, viền vát) + chữ LPV vàng hồng xước + tiếng `thock` (tự thêm). Cùng `t1` = một nhóm: script tự xếp so le trái/phải từ y 0.215, bước 0.066, `size` 62 — chỉ cần `t0` (đúng lúc nói), `t1`, `main`. Ghi `x`/`y`/`size` khi muốn đè.
+
+## 2d · BẢN ĐỒ — GHIM LÔ MẪU E (mặc định 8/12)
+- `map.json` → `home.poly`: ranh lô `[[lat, lon], …]` theo sổ → ranh chạy viền vàng, khối kính mọc lên, nhãn nổi; `home.tag` (nhãn nhỏ, vd "Lô góc"), `home.area` (vd "362 m²"), `home.h_px` (chiều cao khối, mặc định 85). Không có `poly` → chấm vàng + que + nhãn. Mỗi điểm tiện ích hiện → tiếng `bubble` ("bóp", tự thêm). Bản VR360 dùng cùng ghim (`scripts/vr360/ov.py`). Có tour VR360 → dùng VR360; không có → bản đồ vệ tinh.
 
 ## 3 · Thứ tự vẽ mỗi khung
 nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau người qua matte) → wordmark → tối nền (thẻ chương) → đồ hoạ lô → từ khoá → hotline → chuyển cảnh → vệt sáng.
