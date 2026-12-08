@@ -214,7 +214,7 @@ def main():
             for e in load_json(mp, {}).get('events', []):
                 tt = b['t'] + e['t'] - b.get('in', 0)
                 if not (b['t'] - 0.05 <= tt <= b['t'] + b['d']): continue
-                if e['kind'] == 'route': keep.append((ranh(e.get('d', 1.0)), tt - 0.05, rdb))   # viền đường chạy = tiếng ranh
+                if e['kind'] == 'route': keep.append((ranh(e.get('d', 1.0)), tt - 0.05, e.get('db', rdb)))   # viền đường chạy = tiếng ranh
                 elif e['kind'] in lv: keep.append((e['kind'], tt, lv[e['kind']]))
     for e in cfg.get('sfx', []):               # danh sách tay: giữ hết (file = đường dẫn hoặc tên trong thư viện SFX_LIB)
         f_ = e['file']; keep.append((sfx_path(f_), e['t'], e.get('db', SFX_LIB.get(f_, -12))))
