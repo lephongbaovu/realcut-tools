@@ -4,7 +4,7 @@
 #   ranh  : bản đồ vệ tinh Google ranh giới xã (dữ liệu 2025), line sáng chạy ranh → zoom liền mạch vào lô, khung cuối = khung đầu bản đồ MAP
 #   zone  : khu quy hoạch trên vệ tinh: line sáng chạy ranh (tiếng ranh) → vạch sáng quét lộ phối cảnh ghép trong ranh
 #   cards : thẻ hình/video bật ra từ điểm đến khi đường đi chạy tới (MAP*), dây nối vàng, tự né đường/thẻ km
-#   ghim BĐS dùng chung: ghim vàng + vòng sáng loang; khung sơ đồ phân lô (extras.thumb) bung ra từ ghim theo lịch rồi thu về
+#   ghim BĐS dùng chung: ghim (minimal: trắng chấm xanh rêu · v2: vàng) + vòng sáng loang; khung sơ đồ phân lô (extras.thumb) bung ra từ ghim theo lịch rồi thu về
 import sys, os, math, json, glob, subprocess, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -309,6 +309,10 @@ def do_cards(da, X):
 
 def main():
     da = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 'all'
+    global GOLD
+    from common import apply_style
+    sty = apply_style(da); mapfx.set_colors(sty)
+    if sty == 'minimal': GOLD = (255, 255, 255)   # BGR — viền/dây nối/vòng sáng trắng, khớp chữ minimal
     X = load_json(os.path.join(da, 'extras.json'), None)
     if not X: sys.exit('Chưa có DA/extras.json — xem reference/schema.md mục 9')
     if what in ('pair', 'all') and X.get('pair'): do_pair(da, X['pair'], X)

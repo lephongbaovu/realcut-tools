@@ -37,6 +37,19 @@ FONT_FILES = {                     # chỉ giữ font còn dùng (dọn 30/11/20
     'inter_bold':   'Inter-Bold.ttf',
 }
 
+STYLE = {'name': 'minimal'}
+
+def apply_style(da=None, name=None):
+    """Bộ nhận diện chung cho chữ + bản đồ: 'minimal' (mặc định 8/12 — Inter trắng, nét nhấn trắng, ghim trắng chấm xanh rêu)
+    · 'v2'/'classic' = vàng cũ. Đọc "style" trong DA/ads.json nếu không truyền name."""
+    if name is None:
+        name = ((load_json(os.path.join(da, 'ads.json'), {}) or {}) if da else {}).get('style', 'minimal')
+    STYLE['name'] = name
+    if name == 'minimal':
+        PALETTE.update(gold=(255, 255, 255), gold_hi=(255, 255, 255), gold_lo=(214, 214, 210), cream=(250, 249, 246))
+        FONT_FILES.update(display='Inter-SemiBold.ttf', semibold='Inter-SemiBold.ttf', medium='Inter-Medium.ttf')
+    return name
+
 def set_display_font(key):
     """đặt font cho mọi chữ lớn / điểm nhấn (vàng xước): key trong FONT_FILES hoặc tên file .ttf trong assets/fonts"""
     if key: FONT_FILES['display'] = FONT_FILES.get(key, key)

@@ -130,10 +130,10 @@ nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau ng�
  "cards": {"MAP1": [{"item": 0, "src": "nutgiao.jpg", "crop": [0, 380, 436, 625]}, {"item": 1, "src": "trungtam.mov", "in": 4.0, "stem": "elbow"}]}
 }
 ```
-- `pair` → `broll_916/<id>.mp4`: nền than ấm, 2 khung viền vàng + nhãn nhỏ. Câu nói số lô/diện tích; dùng lần 2 thì `"in": 4.3`.
+- `pair` → `broll_916/<id>.mp4`: nền than ấm, 2 khung viền (minimal: trắng) + nhãn nhỏ. Câu nói số lô/diện tích; dùng lần 2 thì `"in": 4.3`.
 - `ranh` → ranh xã/phường (dữ liệu 2025, tự tải) line sáng chạy → zoom liền mạch vào lô, khung cuối trùng khung đầu `map` (nối không thấy cắt). Đặt ngay trước bản đồ; keyword tên xã dải trên.
 - `zone` → khu quy hoạch: ranh `poly` (lat,lon theo bản vẽ, canh theo đường thật trên vệ tinh) line chạy (`t_draw`) → vạch sáng quét lộ phối cảnh (`t_reveal`; thêm `audio.sfx` shimmer_soft lúc t + t_reveal[0]). `image_pts` = 3 điểm trên ảnh ↔ `poly_pts` (chỉ số đỉnh, hoặc [i, j] = trung điểm). Luôn ghi "PHỐI CẢNH MINH HOẠ".
-- `cards` → thẻ ảnh/video bật ra từ điểm đến lúc đường chạy tới, dây nối vàng, tự né đường/ghim/thẻ km, thu về trước đoạn kế. `t0/t1` bỏ trống = tự tính; ảnh dọc thì `crop` lấy phần 16:9. `map` chạy lại thì chạy lại `extras cards`.
+- `cards` → thẻ ảnh/video bật ra từ điểm đến lúc đường chạy tới, dây nối (minimal: trắng), tự né đường/ghim/thẻ km, thu về trước đoạn kế. `t0/t1` bỏ trống = tự tính; ảnh dọc thì `crop` lấy phần 16:9. `map` chạy lại thì chạy lại `extras cards`.
 
 ## 7 · Thư viện tiếng (`sfx` theo chữ / `audio.sfx`)
 | tên | dùng cho |
@@ -161,10 +161,10 @@ Tiếng nhấn chính 3–7/video, cách ≥ 2.5 s, không đè whoosh. Whoosh c
 ## 10 · Chữ sau người & khối chữ 3D phối cảnh (thêm 30/11/2026 — ERA City nhà bán hàng, chờ anh Vũ chốt)
 Thêm vào từng mục `keywords`:
 - `"behind": true` — chữ nằm SAU người nói: vẽ ở lớp riêng, người phủ lên qua matte (đã lấp lỗ thủng + nới mép). Không đặt `aroll_zoom` trong đoạn có chữ sau người (matte không theo zoom).
-- `"persp": {"yaw": 28, "pitch": 0, "depth": 22, "swing": 55, "swing_p": 0, "drift": 7, "drift_p": 2.5}` — KHỐI CHỮ 3D XOAY PHỐI CẢNH (nâng cấp 30/11: khối đùn dày dần ra sau khi hiện, tự xoay trôi nhẹ `drift` độ suốt lúc hiện cho cảm giác khối thật, mép trước có viền sáng, vệt sáng chỉ quét mặt chữ; `swing_p` = vào bằng ngả từ trên xuống — dùng cho chữ chốt cuối): khối vàng xước đùn dày theo hướng xa, xoay như bảng chữ gắn nghiêng; vào bằng xoay bản lề (`swing` độ, 0.55 s) rồi vệt sáng chéo chạy qua. `main` xếp tầng bằng `|` ("PHÒNG|VIP"), `sub` = dòng bạch kim dưới (`sub_size`), `size` cỡ dòng (~60–100), `x`/`y` = tâm khối. yaw > 0 khi đặt bên TRÁI (mặt quay vào giữa), < 0 bên phải; `pitch` âm/dương = ngả theo trần/sàn.
+- (kiểu v2 — minimal hạn chế dùng, khối ra màu bạch kim) `"persp": {"yaw": 28, "pitch": 0, "depth": 22, "swing": 55, "swing_p": 0, "drift": 7, "drift_p": 2.5}` — KHỐI CHỮ 3D XOAY PHỐI CẢNH (nâng cấp 30/11: khối đùn dày dần ra sau khi hiện, tự xoay trôi nhẹ `drift` độ suốt lúc hiện cho cảm giác khối thật, mép trước có viền sáng, vệt sáng chỉ quét mặt chữ; `swing_p` = vào bằng ngả từ trên xuống — dùng cho chữ chốt cuối): khối vàng xước đùn dày theo hướng xa, xoay như bảng chữ gắn nghiêng; vào bằng xoay bản lề (`swing` độ, 0.55 s) rồi vệt sáng chéo chạy qua. `main` xếp tầng bằng `|` ("PHÒNG|VIP"), `sub` = dòng bạch kim dưới (`sub_size`), `size` cỡ dòng (~60–100), `x`/`y` = tâm khối. yaw > 0 khi đặt bên TRÁI (mặt quay vào giữa), < 0 bên phải; `pitch` âm/dương = ngả theo trần/sàn.
 - Tư duy đặt (anh Vũ 30/11): chữ KHÔNG che điểm nổi bật của cảnh (màn LED, logo, cửa, sa bàn, màn cảm ứng) — xem khung sạch đầu/giữa/cuối đoạn, chọn khoảng trống hai bên/trần; cỡ vừa với bối cảnh, không quá to.
 - Ví dụ: `{"t0": 42.6, "t1": 47.4, "main": "PHÒNG|VIP", "sub": "RIÊNG TƯ TUYỆT ĐỐI", "size": 96, "sub_size": 26, "x": 0.25, "y": 0.47, "behind": true, "persp": {"yaw": 30}}`
-- Màu chữ lớn thay thế (ads.json gốc `"big_material"`): `gold_brushed` (mặc định) · `gold_deep` (vàng đậm hổ phách — anh Vũ chốt cho ERA City nhà bán hàng 30/11: nội thất sáng/kem/nhiều chi tiết vàng thì vàng đậm tách nền tốt hơn) · `bronze_brushed` (đồng tối) · `champagne_brushed` (nhạt, khó đọc trên nền kem).
+- (chỉ kiểu `"style": "v2"`) Màu chữ lớn thay thế (ads.json gốc `"big_material"`): `gold_brushed` (mặc định của v2) · `gold_deep` (vàng đậm hổ phách — anh Vũ chốt cho ERA City nhà bán hàng 30/11: nội thất sáng/kem/nhiều chi tiết vàng thì vàng đậm tách nền tốt hơn) · `bronze_brushed` (đồng tối) · `champagne_brushed` (nhạt, khó đọc trên nền kem).
 - Chữ ngay SAU ĐẦU (kiểu bìa tạp chí): `behind: true`, không `persp`, `y` ≈ ngang mặt (đỉnh đầu + ~0.07), chọn cảnh người đứng yên giữa khung, sau đầu là mảng trơn — vd mở đầu ĐỊA ĐIỂM HOT.
 
 ## 11 · Cân sáng cảnh ngược sáng (`edit.json` → `relight`, thêm 30/11/2026)

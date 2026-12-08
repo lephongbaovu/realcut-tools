@@ -8,7 +8,7 @@ import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import font_path, PALETTE
+from common import font_path, PALETTE, STYLE
 
 @lru_cache(maxsize=64)
 def F(key, size):
@@ -82,6 +82,8 @@ def sprite(text, key, size, color='cream', tracking=0.0, shadow=0.0, glow=0.0):
     """color: tên trong PALETTE, (r,g,b) hoặc 'gold' (gradient vàng đồng)."""
     a, base, xoff = _mask(text, key, size, tracking)
     h, w = a.shape
+    if STYLE.get('name') == 'minimal' and color in ('gold', 'gold_soft', 'gold_hi'):
+        color = 'white'                                   # minimal (8/12): không chữ vàng ở bất kỳ đâu
     if color == 'gold':
         rgb = glitter_gold(h, w)
     elif color == 'gold_soft':
@@ -202,6 +204,10 @@ def pin_icon(size, color='gold'):
     cv2.circle(m, (cx, cy), int(r * 0.42), 0, -1, cv2.LINE_AA)
     a = cv2.resize(m, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     rgb = gradient(s, s, PALETTE['gold_hi'], PALETTE['gold'], PALETTE['gold_lo']) if color == 'gold' else np.full((s, s, 3), PALETTE.get(color, color), np.float32)
+    if STYLE.get('name') == 'minimal':               # ghim trắng, lỗ giữa lấp xanh rêu (8/12)
+        h_ = np.zeros((S, S), np.uint8); cv2.circle(h_, (cx, cy), int(r * 0.42), 255, -1, cv2.LINE_AA)
+        h_ = cv2.resize(h_, (s, s), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        rgb = rgb * (1 - h_[..., None]) + np.array(PALETTE['moss'], np.float32) * h_[..., None]; a = np.maximum(a, h_)
     return dict(rgb=rgb, a=a, base=s, w=s, h=s, xoff=0)
 
 # ── easing ──

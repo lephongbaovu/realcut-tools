@@ -1,4 +1,4 @@
-"""realcut · BẢN ĐỒ KHOẢNG CÁCH — ảnh vệ tinh + ghim BĐS + đường đi thật tới từng tiện ích + thẻ km vàng nhũ.
+"""realcut · BẢN ĐỒ KHOẢNG CÁCH — ảnh vệ tinh + ghim BĐS + đường đi thật tới từng tiện ích + thẻ km (màu theo apply_style: minimal trắng · v2 vàng).
   python mapfx.py DA                  → DA/broll_916/<id>.mp4, đăng ký vào DA/broll/index.json
                                         (dùng trong edit.json như B-roll: {"t":…, "d":…, "src":"<id>", "move":"none"})
   python mapfx.py DA --check          → chỉ tra toạ độ + tính khoảng cách, in bảng (không dựng) — BÁO ANH XÁC NHẬN
@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np, cv2
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import Writer, load_json, save_json, die, PALETTE, set_display_font
+from common import Writer, load_json, save_json, die, PALETTE, set_display_font, apply_style
 import textfx as T
 
 W, H, FPS = 1080, 1920, 30
@@ -19,6 +19,14 @@ BOX = (0.16, 0.22, 0.84, 0.58)           # vùng đặt các điểm — chừa 
 HOME_DIR = os.path.join(os.path.expanduser('~'), '.realcut'); TILES = os.path.join(HOME_DIR, 'tiles')
 UA = 'realcut/1.0 (video BDS Dak Lak)'
 GOLD, GOLD_HI, CREAM, INK = (246, 196, 72), (255, 236, 180), PALETTE['cream'], (24, 18, 12)
+PIN_IN, BORDER, MIN = (255, 250, 235), (236, 196, 104), False
+
+def set_colors(name):
+    """minimal (8/12): đường đi/vòng sáng/viền trắng, ghim trắng chấm xanh rêu — khớp kiểu chữ minimal"""
+    global GOLD, GOLD_HI, CREAM, PIN_IN, BORDER, MIN
+    if name == 'minimal':
+        GOLD, GOLD_HI, PIN_IN, BORDER, MIN = (255, 255, 255), (255, 255, 255), PALETTE['moss'], (255, 255, 255), True
+        CREAM = PALETTE['cream']
 
 def curl(url, timeout=25):
     return subprocess.run(['curl', '-s', '--max-time', str(timeout), '-A', UA, url], capture_output=True).stdout
@@ -123,7 +131,7 @@ def thumb_sprite(path, w, r=14, bd=4):
     inner = np.zeros((Ht, Wt), np.float32); rr(inner, P + bd, P + bd, Wt - P - bd - 1, Ht - P - bd - 1, r)
     sh = cv2.GaussianBlur(np.roll(outer, 6, 0), (0, 0), 7) * 0.55
     rgb[:] = 0; al = np.maximum(sh, outer)
-    rgb[outer > 0] = (236, 196, 104)
+    rgb[outer > 0] = BORDER
     sub = rgb[P + bd:P + bd + h, P + bd:P + bd + w]; mk = inner[P + bd:P + bd + h, P + bd:P + bd + w][..., None]
     rgb[P + bd:P + bd + h, P + bd:P + bd + w] = sub * (1 - mk) + a * mk
     return dict(rgb=rgb, a=np.clip(al, 0, 1), base=Ht, w=Wt, h=Ht, xoff=0)
@@ -406,7 +414,8 @@ class Map:
             for ph in (0.0, 0.8):
                 k = ((t + ph) % 1.6) / 1.6
                 _blend(img, lambda L: cv2.circle(L, (int(hx), int(hy)), int(14 + 70 * k), GOLD_HI, 3, cv2.LINE_AA), 0.7 * (1 - k) * e0)
-            cv2.circle(img, (int(hx), int(hy)), 7, GOLD, -1, cv2.LINE_AA)
+            cv2.circle(img, (int(hx), int(hy)), 9 if MIN else 7, GOLD, -1, cv2.LINE_AA)
+            if MIN: cv2.circle(img, (int(hx), int(hy)), 5, PIN_IN, -1, cv2.LINE_AA)
             tv = self.thumb_vis(t)                     # khung sơ đồ đang hiện → ẩn ghim, xong bật ghim lại
             pin = self.pin; pe = e0 * (1 - min(1, tv * 1.6)); pb = 1 + 0.25 * math.sin(math.pi * min(1, max(0, self.thumb_back(t))))
             if pe > 0.01:
@@ -435,7 +444,7 @@ class Map:
             if pe <= 0: continue
             px, py = P(it['pf'])
             cv2.circle(img, (int(px), int(py)), int(13 * pe), GOLD, -1, cv2.LINE_AA)
-            cv2.circle(img, (int(px), int(py)), int(7 * pe), (255, 250, 235), -1, cv2.LINE_AA)
+            cv2.circle(img, (int(px), int(py)), int(7 * pe), PIN_IN, -1, cv2.LINE_AA)
             ce = T.ease_out((tp + 0.1) / 0.35) * (1.0 if i == cur[-1] else 0.8)
             if ce <= 0: continue
             c = it['card']; sa = it.get('s_app', 1.0); oz = it.get('off_z', it['off'])
@@ -487,6 +496,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('da'); ap.add_argument('--check', action='store_true'); ap.add_argument('--frames')
     ap.add_argument('--only'); a = ap.parse_args()
     cfg = load_json(os.path.join(a.da, 'map.json'))
+    set_colors(apply_style(a.da))
     set_display_font((cfg or {}).get('display_font') or load_json(os.path.join(a.da, 'ads.json'), {}).get('display_font'))
     if not cfg: die('Chưa có DA/map.json — xem reference/schema.md mục 5')
     cp = os.path.join(a.da, 'geo_cache.json'); cache = load_json(cp, {})

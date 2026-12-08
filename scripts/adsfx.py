@@ -8,7 +8,7 @@ Mọi mốc thời gian trong ads.json = giây của cut.mp4 (đã 1.1×). Cấu
 """
 import argparse, math, os, re, subprocess, sys, time
 import numpy as np, cv2
-from common import load_json, probe, die, PALETTE, Writer, set_display_font
+from common import load_json, probe, die, PALETTE, Writer, set_display_font, apply_style
 import textfx as T
 from cards import Cards
 
@@ -81,7 +81,7 @@ _PT_C = [(34, 36, 42), (84, 89, 98), (142, 148, 158), (194, 200, 209), (226, 230
 _GD_C = [(36, 16, 2), (92, 46, 6), (148, 88, 16), (196, 132, 32), (226, 172, 64), (244, 208, 124), (253, 238, 198)]   # vàng đậm hổ phách (thử 30/11)
 _BZ_C = [(14, 8, 3), (40, 23, 10), (76, 47, 22), (118, 78, 40), (166, 118, 64), (214, 170, 108), (244, 218, 168)]    # đồng tối espresso (thử 30/11)
 _CP_C = [(70, 52, 34), (130, 104, 74), (182, 156, 120), (218, 196, 162), (236, 220, 192), (247, 238, 220), (255, 252, 244)]   # champagne (thử 30/11)
-_RAMPS = {'gold': _GR_C, 'gold_brushed': _GR_C, 'platinum_brushed': _PT_C, 'gold_deep': _GD_C, 'bronze_brushed': _BZ_C, 'champagne_brushed': _CP_C}   # bộ chữ anh Vũ chốt 21/11: vàng xước (lớn) + bạch kim xước (nhỏ)
+_RAMPS = {'minimal': _PT_C, 'gold': _GR_C, 'gold_brushed': _GR_C, 'platinum_brushed': _PT_C, 'gold_deep': _GD_C, 'bronze_brushed': _BZ_C, 'champagne_brushed': _CP_C}   # bộ chữ anh Vũ chốt 21/11: vàng xước (lớn) + bạch kim xước (nhỏ)
 _MOPT = {'gold_brushed': dict(con=0.6, brush=1), 'platinum_brushed': dict(con=0.7, brush=1), 'gold_deep': dict(con=0.65, brush=1), 'bronze_brushed': dict(con=0.7, brush=1), 'champagne_brushed': dict(con=0.6, brush=1)}   # con = tương phản mặt gương · brush = vệt xước ngang
 MAT = {'cur': 'gold'}
 SMALL = {'on': False}   # kiểu chữ NHỎ chung cho cả video (dòng phụ, tên chương, đơn vị, nhãn) — anh Vũ 21/11: chỉ 2 kiểu lớn/nhỏ
@@ -360,12 +360,13 @@ class FX:
         self.A = load_json(os.path.join(da, 'ads.json'))
         sty = self.A.get('style', 'minimal')           # MẶC ĐỊNH 8/12: "minimal" · "v2" = vàng xước LPV + bạch kim (21/11) · "classic" = vàng nhũ cũ
         MIN['on'] = sty == 'minimal'
+        if not MIN['on']: apply_style(name=sty)        # v2/classic: giữ vàng (STYLE dùng chung với textfx/bản đồ)
         if MIN['on']:                                  # Inter trắng phẳng, nhãn nhỏ IN HOA giãn, ô nhãn xanh rêu, màu chữ tự đổi theo nền
             for k_, v_ in dict(gold_style='polished', big_material='minimal', sub_material='minimal_sub',
                                display_font='inter_semibold', sub_font='inter_medium', sub_upper=True,
                                sub_tracking=0.2, text_shadow=False, kw_scrim=0, kw_max_w=0.78).items():
                 self.A.setdefault(k_, v_)
-            PALETTE.update(gold=(255, 255, 255), gold_hi=(255, 255, 255), gold_lo=(214, 214, 210), cream=(250, 249, 246))   # mọi gạch/nét nhấn → trắng
+            apply_style(name='minimal')                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
         elif sty != 'classic':     # bộ chữ 21/11 (ERA City tiến độ v22)
             for k_, v_ in dict(gold_style='polished', big_material='gold_brushed',
                                sub_material='platinum_brushed', sub_font='BeVietnamPro-Bold.ttf', sub_upper=True,
