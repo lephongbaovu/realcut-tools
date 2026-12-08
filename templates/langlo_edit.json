@@ -5,9 +5,9 @@
   {
    "t": 0.0,
    "d": 6.843,
-   "src": "/home/claude/langlo/broll_916/P1.mp4",
-   "in": 0.132,
-   "speed": 1.4,
+   "src": "/home/claude/langlo/broll_916/VR_OPEN.mp4",
+   "in": 0.0,
+   "speed": 1.0,
    "move": "none"
   },
   {
@@ -31,7 +31,7 @@
    "d": 3.25,
    "src": "/home/claude/langlo/broll_916/VR_A.mp4",
    "in": 0,
-   "speed": 0.98,
+   "speed": 0.97,
    "move": "none"
   },
   {

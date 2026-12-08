@@ -1,7 +1,7 @@
 # Cấu trúc file dự án realcut (cập nhật 8/12/2026)
 Mọi mốc = GIÂY của `cut.mp4` (sau 1.1× và cắt lặng) — tra bằng `realcut.py phrases DA`.
 Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. Mẫu đã duyệt: `templates/duan_*` (dự án), `templates/datnen_*` (lô 10×15, móc giá + đồ hoạ lô), `templates/eaning_*` (đất nền + bản đồ + extras) — chỉ mở khi cần xem một khoá. Mẫu làm thời chữ v2 nên từ khoá viết IN HOA; kiểu minimal viết thường, hoa đầu ý + tên riêng.
-**Bỏ trống = mặc định đã chốt**: bộ chữ **minimal** (Inter trắng phẳng, nhãn nhỏ IN HOA, ô nhãn xanh rêu, màu chữ tự đổi theo nền — chốt 8/12), watermark, nhạc, mọi mức âm. `"style": "v2"` = bộ chữ cũ vàng xước LPV + bạch kim (chỉ khi anh yêu cầu). Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
+**Bỏ trống = mặc định script** (bộ chữ minimal). **Từ 8/12 anh Vũ chốt bộ VÀNG THỎI XƯỚC (mục 2b) — luôn ghi các khoá đó.** Cũ: (Inter trắng phẳng, nhãn nhỏ IN HOA, ô nhãn xanh rêu, màu chữ tự đổi theo nền — chốt 8/12), watermark, nhạc, mọi mức âm. `"style": "v2"` = bộ chữ cũ vàng xước LPV + bạch kim (chỉ khi anh yêu cầu). Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
 
 ## 0 · Cách viết nhanh (đi lần lượt theo lời anh)
 1. Câu nói giá → `hook` · tên dự án → `wordmark` hoặc keyword `big: true` · ý anh nhấn → `keywords` · liệt kê nhấn mạnh → keyword `stack` zigzag · con số → thẻ `stat` · kích thước lô → `plot` · chương → thẻ `chapter` · câu "anh chị nào quan tâm…" → `hotline_card`. Không dùng hiệu ứng nào mà lời không có chỗ cho nó.
@@ -90,6 +90,20 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
 }
 ```
 Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt): `chips`, `quote`, `offer`, `stats`, `road`, `end`, `leaks`, `subs`, thẻ `label`/`spec`, `pos: "low"/"auto"`, `"style": "classic"`/`"v2"`, `display_font`, `sub_color`, `big_material`, `sub_material`.
+
+
+## 2b · Bộ chữ VÀNG THỎI XƯỚC (mặc định từ 8/12/2026 — video Làng Lò 717) — khoá ads.json gốc
+```json
+"text_ingot": "gold", "display_font": "lpv", "sub_font": "lpv", "sub_scale": 1.12, "sub_tracking": 0.14,
+"text_light": true, "text_neg_all": false, "text_neg_auto": false, "text_sub_gold": false
+```
+- Mọi chữ lớn + nhỏ: font LPV Display, chất liệu vàng thỏi xước (`scripts/ingot.py`: vân xước ngang, dải phản chiếu chéo, vát cạnh bắt sáng góc trên trái, độ dày khối đồng tối, bóng đổ).
+- Từng keyword `"tone": "gold"` (thông tin cứng: tên, số, giá, diện tích, mặt tiền, hotline) | `"rose"` (vàng hồng xước: cảm xúc/trải nghiệm — homestay, nghỉ dưỡng, ở ngay, đi bộ ra biển, thương lượng). Móc giá `hook.tone`, hotline `hotline_card.tone`.
+- Vệt sáng chỉ ở 3–4 điểm nhấn: keyword `"shine": true`, `hook.shine`.
+- Không ô nhãn xanh rêu (`chip` → đổi thành `sub`). Gạch dưới hotline `hotline_card.rule_color: [214,158,60]`.
+- LE PHONG VU cuối: `hotline_card`: `"label_font": "business", "label_burg": true, "label_size": 44, "label_tracking": 0.32` (font watermark, đỏ rượu vang + vệt vàng ánh kim).
+- Đồ hoạ VR/flycam (`scripts/vr360/ov.py`): ranh lô, ghim, que, đường đi, vòng lan đều tông vàng (`LGOLD`, `LWHITE` = vàng nhạt); chữ trong đồ hoạ cũng vàng thỏi (`INGOT['tone']`, cảnh tiện ích/homestay/thẻ pha lê dùng `rose`).
+- Mẫu đầy đủ: `templates/langlo_ads.json`, `templates/langlo_edit.json`.
 
 ## 3 · Thứ tự vẽ mỗi khung
 nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau người qua matte) → wordmark → tối nền (thẻ chương) → đồ hoạ lô → từ khoá → hotline → chuyển cảnh → vệt sáng.

@@ -12,7 +12,8 @@
   "out": 98.66,
   "price_size": 150,
   "price_y": 0.3,
-  "shine": true
+  "shine": true,
+  "tone": "gold"
  },
  "keywords": [
   {
@@ -20,7 +21,8 @@
    "t1": 3.6,
    "main": "Làng Lò",
    "sub": "1 trong 5 đại diện Việt Nam",
-   "size": 150
+   "size": 150,
+   "tone": "gold"
   },
   {
    "t0": 3.75,
@@ -28,7 +30,8 @@
    "main": "Làng du lịch tốt nhất thế giới",
    "sub": "Liên Hợp Quốc",
    "anim": "blur",
-   "shine": true
+   "shine": true,
+   "tone": "rose"
   },
   {
    "t0": 9.9,
@@ -38,20 +41,15 @@
    "size": 150,
    "anim": "slam",
    "sfx": "pop_punch",
-   "shine": true
+   "shine": true,
+   "tone": "gold"
   },
   {
    "t0": 13.1,
    "t1": 15.0,
    "main": "Lô 2 góc",
-   "pos": "top"
-  },
-  {
-   "t0": 15.1,
-   "t1": 18.4,
-   "main": "Góc ngã ba",
-   "label": "Góc thứ nhất",
-   "pos": "top"
+   "pos": "top",
+   "tone": "gold"
   },
   {
    "t0": 28.2,
@@ -61,7 +59,8 @@
    "pos": "top",
    "size": 150,
    "anim": "slam",
-   "sfx": "pop_punch"
+   "sfx": "pop_punch",
+   "tone": "gold"
   },
   {
    "t0": 30.85,
@@ -69,26 +68,29 @@
    "main": "362 m²",
    "label": "Tổng diện tích",
    "size": 150,
-   "neg": false
+   "tone": "gold"
   },
   {
    "t0": 32.45,
    "t1": 34.75,
    "main": "180 m²",
    "label": "Đã có sẵn",
-   "chip": "Đất thổ cư"
+   "tone": "gold",
+   "sub": "Đất thổ cư"
   },
   {
    "t0": 35.0,
    "t1": 36.9,
    "main": "Nhà còn rất mới",
-   "pos": "top"
+   "pos": "top",
+   "tone": "rose"
   },
   {
    "t0": 37.4,
    "t1": 39.6,
    "main": "Vào ở ngay",
-   "pos": "top"
+   "pos": "top",
+   "tone": "rose"
   },
   {
    "t0": 39.75,
@@ -97,20 +99,22 @@
    "sub": "Vận hành được luôn",
    "anim": "wipe",
    "sfx": "shimmer_soft",
-   "neg": false
+   "tone": "rose"
   },
   {
    "t0": 45.2,
    "t1": 46.5,
    "main": "Ngang 22 m",
-   "pos": "top"
+   "pos": "top",
+   "tone": "gold"
   },
   {
    "t0": 48.6,
    "t1": 51.4,
    "main": "Đường xuống biển",
    "sub": "Trực tiếp",
-   "pos": "top"
+   "pos": "top",
+   "tone": "gold"
   },
   {
    "t0": 51.6,
@@ -119,7 +123,7 @@
    "label": "Khu vực",
    "sub": "Homestay từ xưa tới nay",
    "anim": "blur",
-   "neg": false
+   "tone": "rose"
   },
   {
    "t0": 57.75,
@@ -128,14 +132,7 @@
    "label": "Trên dưới",
    "sub": "Đang vận hành rất tốt",
    "anim": "blur",
-   "neg": false
-  },
-  {
-   "t0": 61.0,
-   "t1": 63.3,
-   "main": "Góc thứ 2",
-   "sub": "Góc cua",
-   "pos": "top"
+   "tone": "rose"
   },
   {
    "t0": 66.3,
@@ -145,14 +142,15 @@
    "pos": "top",
    "size": 150,
    "anim": "slam",
-   "sfx": "pop_punch"
+   "sfx": "pop_punch",
+   "tone": "gold"
   },
   {
    "t0": 69.6,
    "t1": 72.55,
    "main": "Đi bộ ra biển",
    "sub": "Chỉ 80 m",
-   "neg": true
+   "tone": "rose"
   },
   {
    "t0": 82.75,
@@ -161,7 +159,8 @@
    "label": "Làng Lò",
    "sub": "Rất lớn",
    "size": 150,
-   "shine": true
+   "shine": true,
+   "tone": "gold"
   },
   {
    "t0": 91.5,
@@ -170,7 +169,8 @@
    "label": "Chuỗi dịch vụ du lịch",
    "sub": "Có bản sắc riêng",
    "anim": "blur",
-   "sfx": "boom_tail"
+   "sfx": "boom_tail",
+   "tone": "rose"
   },
   {
    "t0": 98.75,
@@ -178,7 +178,8 @@
    "main": "Còn thương lượng",
    "pos": "top",
    "anim": "fade",
-   "y": 0.215
+   "y": 0.215,
+   "tone": "rose"
   }
  ],
  "hotline_card": {
@@ -188,8 +189,16 @@
   "x": 0.5,
   "y": 0.22,
   "label_burg": true,
-  "label_size": 40,
-  "label_tracking": 0.24
+  "label_size": 44,
+  "label_tracking": 0.32,
+  "label": "LE PHONG VU",
+  "label_font": "business",
+  "tone": "gold",
+  "rule_color": [
+   214,
+   158,
+   60
+  ]
  },
  "transitions": [
   [
@@ -348,11 +357,11 @@
   ]
  ],
  "text_light": true,
- "text_neg_auto": true,
- "text_neg_all": true,
- "text_sub_gold": true,
- "sub_font": "bold",
- "sub_scale": 1.08,
+ "text_neg_auto": false,
+ "text_neg_all": false,
+ "text_sub_gold": false,
+ "sub_font": "lpv",
+ "sub_scale": 1.12,
  "watermark": {
   "text": "LE PHONG VU",
   "font": "business",
@@ -361,5 +370,9 @@
   "opacity": 0.34,
   "y_c": 0.72,
   "y_a": 0.06
- }
+ },
+ "text_ingot": "gold",
+ "display_font": "lpv",
+ "sub_tracking": 0.14,
+ "chip_fill": null
 }

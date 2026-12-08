@@ -10,6 +10,7 @@ import argparse, math, os, re, subprocess, sys, time
 import numpy as np, cv2
 from common import load_json, probe, die, PALETTE, Writer, set_display_font, apply_style
 import textfx as T
+from ingot import ingot as _ingot
 from cards import Cards
 
 W, H, FPS = 1080, 1920, 30
@@ -99,7 +100,7 @@ def _gold_sweep(sp, x):
     g = _goldc.get(k)
     if g is None:
         t = np.linspace(0, 1, h, dtype=np.float32)[:, None]
-        top, mid, bot = np.array((255, 243, 196), np.float32), np.array((236, 194, 98), np.float32), np.array((176, 124, 42), np.float32)
+        top, mid, bot = np.array((255, 240, 228), np.float32), np.array((232, 196, 170), np.float32), np.array((184, 138, 116), np.float32)   # sâm panh hồng ngọc trai (anh Vũ 8/12, thay vàng)
         g = np.where(t < 0.5, top + (mid - top) * (t / 0.5), mid + (bot - mid) * ((t - 0.5) / 0.5))
         g = np.broadcast_to(g[:, None, :], (h, w, 3)).copy()
         if len(_goldc) > 300: _goldc.clear()
@@ -129,6 +130,19 @@ def _skysea(dst, sp, x, y):
     NEGD[key] = (r, CUR['t']); return r
 
 def _over_mask(dst, sp, x, y, opacity=1.0, amask=None):
+    if sp.get('auto') and TFX.get('ingot') and not TFX.get('hotlabel') and sp.get('akey', (0, 0, ''))[2] in ('minimal', 'minimal_sub'):   # VÀNG THỎI XƯỚC (anh Vũ 8/12)
+        f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+        tone = TFX.get('tone') or TFX['ingot']
+        rgb, al = _ingot(f, tone, key=(sp.get('akey'), sp['w'], sp['h']))
+        b_ = _sweep(sp['h'], sp['w'], x) if TFX.get('shine') else None
+        if b_ is not None: rgb = rgb + (np.array((255, 250, 230), np.float32) - rgb) * b_ * 0.7 * f[..., None]
+        sp = dict(sp, rgb=rgb, a=al, auto=False)
+        _over(dst, sp, x, y, opacity, amask)
+        if MASK['on'] and not MASK['skip'] and opacity > 0.05 and MASK['m'] is not None:
+            h, w = sp['a'].shape; xi, yi = int(round(x)), int(round(y))
+            x0, y0, x1, y1 = max(0, xi), max(0, yi), min(W, xi + w), min(H, yi + h)
+            if x1 > x0 and y1 > y0: np.maximum(MASK['m'][y0:y1, x0:x1], sp['a'][y0 - yi:y1 - yi, x0 - xi:x1 - xi] * opacity, out=MASK['m'][y0:y1, x0:x1])
+        return
     if sp.get('auto') and not TFX.get('burg') and not TFX.get('hotlabel') and (TFX['neg'] or (TFX.get('neguni', True) and _uniform(dst, sp, x, y) and TFX.get('negall') and not TFX.get('noneg') and sp.get('akey', (0, 0, ''))[2] == 'minimal' and not any(c.isdigit() for c in str(sp.get('akey', ('',))[0]))) or (TFX.get('negauto') and not TFX.get('noneg') and not any(c.isdigit() for c in str(sp.get('akey', ('',))[0])) and _skysea(dst, sp, x, y) and _uniform(dst, sp, x, y))):     # ÂM BẢN: đảo màu nền trong lòng chữ, không bóng
         f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
         Hh, Ww = dst.shape[:2]; xi, yi = int(round(x)), int(round(y))
@@ -506,7 +520,7 @@ class FX:
                                sub_tracking=0.2, text_shadow=False, kw_scrim=0, kw_max_w=0.78).items():
                 self.A.setdefault(k_, v_)
             apply_style(name='minimal')
-            TFX['grad'] = self.A.get('text_grad'); TFX['nodark'] = bool(self.A.get('text_light', False)); TFX['negauto'] = bool(self.A.get('text_neg_auto', False)); TFX['burg_grad'] = self.A.get('text_burg'); TFX['halo'] = bool(self.A.get('text_halo', False)); TFX['negall'] = bool(self.A.get('text_neg_all', False)); TFX['subgold'] = bool(self.A.get('text_sub_gold', False))      # [[r,g,b],[r,g,b]] chữ lớn gradient (anh Vũ 8/12)                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
+            TFX['grad'] = self.A.get('text_grad'); TFX['nodark'] = bool(self.A.get('text_light', False)); TFX['negauto'] = bool(self.A.get('text_neg_auto', False)); TFX['burg_grad'] = self.A.get('text_burg'); TFX['halo'] = bool(self.A.get('text_halo', False)); TFX['negall'] = bool(self.A.get('text_neg_all', False)); TFX['subgold'] = bool(self.A.get('text_sub_gold', False)); TFX['ingot'] = self.A.get('text_ingot')      # [[r,g,b],[r,g,b]] chữ lớn gradient (anh Vũ 8/12)                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
         elif sty != 'classic':     # bộ chữ 21/11 (ERA City tiến độ v22)
             for k_, v_ in dict(gold_style='polished', big_material='gold_brushed',
                                sub_material='platinum_brushed', sub_font='BeVietnamPro-Bold.ttf', sub_upper=True,
@@ -576,9 +590,9 @@ class FX:
             self.price(img, t)
 
     def price(self, img, t):
-        TFX['burg'] = bool(self.A['hook'].get('burg')); TFX['shine'] = bool(self.A['hook'].get('shine'))
+        TFX['burg'] = bool(self.A['hook'].get('burg')); TFX['shine'] = bool(self.A['hook'].get('shine')); TFX['tone'] = self.A['hook'].get('tone')
         try: self._price(img, t)
-        finally: TFX['burg'] = False; TFX['shine'] = False
+        finally: TFX['burg'] = False; TFX['shine'] = False; TFX['tone'] = None
 
     def _price(self, img, t):
         h = self.A['hook']; p0, out = h['price_t'], h['out']
@@ -820,10 +834,10 @@ class FX:
         T.over(img, sp, x - sp.get('gx', 0), top, op, amask=am)
 
     def kw_min(self, img, k, t, md, sz, by, ko, st):
-        TFX['neg'] = bool(k.get('neg')); TFX['noneg'] = k.get('neg') is False; TFX['shine'] = bool(k.get('shine')); TFX['burg'] = bool(k.get('burg')); na = TFX.get('negauto')
+        TFX['neg'] = bool(k.get('neg')); TFX['noneg'] = k.get('neg') is False; TFX['shine'] = bool(k.get('shine')); TFX['tone'] = k.get('tone'); TFX['burg'] = bool(k.get('burg')); na = TFX.get('negauto')
         if k.get('neg') is False: TFX['negauto'] = False
         try: self._kw_min(img, k, t, md, sz, by, ko, st)
-        finally: TFX['neg'] = False; TFX['noneg'] = False; TFX['shine'] = False; TFX['burg'] = False; TFX['negauto'] = na
+        finally: TFX['neg'] = False; TFX['noneg'] = False; TFX['shine'] = False; TFX['tone'] = None; TFX['burg'] = False; TFX['negauto'] = na
 
     def _kw_min(self, img, k, t, md, sz, by, ko, st):
         t0 = k['t0']; main, sub, chp, lab = k['main'], k.get('sub', ''), k.get('chip', ''), k.get('label', '')
@@ -1001,7 +1015,7 @@ class FX:
         if MIN['on']:                                  # minimal: nhãn nhỏ + số lớn trắng + gạch mảnh, không thẻ kính/viền vàng
             nsz = hc.get('size', 96 if hc.get('size', 42) <= 42 else hc['size'])
             num = G(hc['number'], 'display', nsz)
-            lab = G(hc.get('label', 'LE PHONG VU').upper(), self.A.get('sub_font', 'inter_medium'), hc.get('label_size', 30), mat='minimal_sub', tracking=hc.get('label_tracking', 0.2))
+            lab = G(hc.get('label', 'LE PHONG VU').upper(), hc.get('label_font', self.A.get('sub_font', 'inter_medium')), hc.get('label_size', 30), mat='minimal_sub', tracking=hc.get('label_tracking', 0.2))
             if 'y' in hc: base = H * hc['y']
             else:
                 ht = self.head_top(hc['t0'], hc['t1']); base = (H * 0.30 if ht is None else ht - 70)
@@ -1010,8 +1024,10 @@ class FX:
             TFX['hotlabel'] = bool(hc.get('label_burg'))
             try: self._rise(img, lab, cx - lw / 2 + 3, base - nsz * 0.78 - 30, (t - hc['t0']) / 0.45, op, 30)
             finally: TFX['hotlabel'] = False
-            self._rise(img, num, cx - gw / 2, base, (t - hc['t0'] - 0.08) / 0.55, op, nsz)
-            T.hline(img, cx - 50 * k, base + nsz * 0.22 + 8, 100 * k, 3, 'white', op * 0.8)
+            TFX['tone'] = hc.get('tone')
+            try: self._rise(img, num, cx - gw / 2, base, (t - hc['t0'] - 0.08) / 0.55, op, nsz)
+            finally: TFX['tone'] = None
+            T.hline(img, cx - 50 * k, base + nsz * 0.22 + 8, 100 * k, 3, tuple(hc.get('rule_color', (255, 255, 255))), op * 0.8)
             return
         num = G(hc['number'], hc.get('font', 'display'), hc.get('size', 42))
         lab = S(hc.get('label', 'LE PHONG VU').upper(), hc.get('label_font', 'business'), hc.get('label_size', 24), 'white', hc.get('label_tracking', 0.32), 0.5)   # nhãn = tên anh Vũ, font watermark (chốt 21/11)

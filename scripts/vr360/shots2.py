@@ -12,7 +12,7 @@ def edge_label(img,a,b,txt,cc,op):
     if ang<-90: ang+=180
     n=np.array([d[1],-d[0]])/(np.linalg.norm(d)+1e-6)
     if np.dot(n,m-cc)<0: n=-n
-    spr,base,lp,rx=ov.text_sprite(txt,'bvb',30,0.02,True,0.85,False)
+    spr,base,lp,rx=ov.ingot_sprite(txt,32,'gold',0.02)
     h,w=spr.shape[:2];R=cv2.getRotationMatrix2D((w/2,h/2),ang,1.0)
     cs,sn=abs(R[0,0]),abs(R[0,1]);nw,nh=int(h*sn+w*cs),int(h*cs+w*sn);R[0,2]+=nw/2-w/2;R[1,2]+=nh/2-h/2
     sp=cv2.warpAffine(spr,R,(nw,nh),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
@@ -43,20 +43,23 @@ if 'DT' in which:
             if t<tp: continue
             edge_label(img,P[i],P[(i+1)%9],EDGES[i]+' m',cc,ov.ease((t-tp)/0.35))
         if fr>=1:
-            for q in P: ov.dot(img,q[0],q[1],4.5,(255,255,255),min(1,(t-T0-TD)/0.3))
+            for q in P: ov.dot(img,q[0],q[1],4.5,ov.LWHITE,min(1,(t-T0-TD)/0.3))
     run('DT','s66',5.3,[(0,0,79,56),(5.3,6,80,50)],d)
-def corner(name,ci,edges,dur,keys):
+def corner(name,ci,edges,dur,keys,small,big):
     def d(img,t,P):
         P=[np.array(q,np.float32) for q in P]
-        # ranh mờ cả lô + 2 mặt tiền sáng chạy từ góc ra
         fb=ov._fillpoly_a(img.shape[:2],P)[...,None]*0.12
         img[:]=np.clip(img*(1-fb)+np.array(ov.LGOLD[::-1],np.float32)*fb,0,255).astype(np.uint8)
-        ov._glow_poly(img,[q.tolist() for q in P],ov.LGOLD,2,0.4,0.6)
-        for k,path in enumerate(edges):
-            fr=ov.ease((t-0.2-0.15*k)/0.9)
+        ov._glow_poly(img,[q.tolist() for q in P],ov.LGOLD,2,0.4,0.55)
+        q=P[ci]
+        # chấm góc trước, rồi 2 cạnh toả ra hai bên cùng lúc
+        fr=ov.ease((t-0.35)/0.9)
+        for path in edges:
             if fr>0: ov.aa_line(img,ov.partial([P[i].tolist() for i in path],fr),ov.YEL,5,1.0,glow=0.6)
-        q=P[ci]; ph=(t%1.4)/1.4
-        ov.ring(img,q[0],q[1],12+40*ph,2.5,(1-ph)*0.9); ov.dot(img,q[0],q[1],12,ov.LGOLD,0.5); ov.dot(img,q[0],q[1],7,(255,255,255),1)
+        ph=(t%1.4)/1.4; a=ov.ease(t/0.3)
+        ov.ring(img,q[0],q[1],12+40*ph,2.5,(1-ph)*0.9*a); ov.dot(img,q[0],q[1],13*a,ov.LGOLD,0.5); ov.dot(img,q[0],q[1],7.5*a,ov.LWHITE,1)
+        # cột chú thích cắm tại góc
+        ov.float_pin(img,q[0],q[1],t-0.55,small=small,big=big,stem=170,scale=1.0)
     run(name,'s66',dur,keys,d)
-if 'C1' in which: corner('C1',1,[[1,2,3,4],[1,0]],2.3,[(0,-34,72,56),(2.3,-26,73,53)])
-if 'C2' in which: corner('C2',4,[[4,3,2,1],[5,6,7]],2.4,[(0,50,72,56),(2.4,56,73,53)])
+if 'C1' in which: corner('C1',0,[[0,1,2],[0,8,7]],2.3,[(0,-62,79,56),(2.3,-56,80,53)],'Góc thứ nhất','Góc ngã ba')
+if 'C2' in which: corner('C2',7,[[7,6,5,4],[7,8,0]],2.45,[(0,48,72,58),(2.45,54,73,55)],'Góc thứ 2','Góc cua')

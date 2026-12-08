@@ -4,10 +4,13 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 FD = '/root/.realcut/repo/assets/fonts/'
-FONTS = {'semi': FD + 'Inter-SemiBold.ttf', 'med': FD + 'Inter-Medium.ttf', 'bvb': FD + 'BeVietnamPro-Bold.ttf'}
+FONTS = {'semi': FD + 'Inter-SemiBold.ttf', 'med': FD + 'Inter-Medium.ttf', 'bvb': FD + 'BeVietnamPro-Bold.ttf', 'lpv': FD + 'LPVDisplay-Black.ttf'}
+import sys as _s; _s.path.insert(0, '/root/.realcut/repo/scripts')
+from ingot import ingot as _ingot
+INGOT = {'on': True, 'tone': 'gold'}     # vàng thỏi xước (anh Vũ 8/12): 'gold' | 'rose'
 GRAD = ((255, 255, 255), (128, 226, 212))      # trắng → xanh ngọc biển (RGB)
-YEL = (255, 212, 74)                            # vàng mảnh cho ranh (RGB)
-MOSS = (31, 59, 50)
+YEL = (230, 178, 78)                            # vàng mảnh cho ranh (RGB)
+MOSS = (110, 70, 20)   # lõi chấm ghim: đồng tối (đồng bộ vàng thỏi 8/12)
 FILL = {}
 NOW = {'t': 0.0}
 MODE = {'on': True}          # chữ lớn (≥ 40 px) âm bản · chữ nhỏ vàng ánh kim + vệt sáng (anh Vũ 8/12)
@@ -22,7 +25,7 @@ def sweep(h, w, x0, force=False):
 
 def gold(h, w, x0, force=False, cols=None):
     t = np.linspace(0, 1, h, dtype=np.float32)[:, None]
-    top, mid, bot = [np.array(c, np.float32) for c in (cols or ((255, 243, 196), (236, 194, 98), (176, 124, 42)))]
+    top, mid, bot = [np.array(c, np.float32) for c in (cols or ((255, 240, 228), (232, 196, 170), (184, 138, 116)))]
     g = np.where(t < 0.5, top + (mid - top) * (t / 0.5), mid + (bot - mid) * ((t - 0.5) / 0.5))
     g = np.broadcast_to(g[:, None, :], (h, w, 3)).copy()
     ph = ((NOW['t'] + x0 / 1080 * 0.35) % 2.6) / 0.9
@@ -78,8 +81,10 @@ def blit(img, spr, x, y, op=1.0, clip_y=None):
     roi += (s[..., 2::-1] - roi) * a
     img[y0:y1, x0:x1] = np.clip(roi, 0, 255).astype(np.uint8)
 
-def text(img, txt, k, size, x, y, op=1.0, align='l', tracking=0.0, grad=False, rise=None, upper=False, shadow=0.55, style='auto'):
+def text(img, txt, k, size, x, y, op=1.0, align='l', tracking=0.0, grad=False, rise=None, upper=False, shadow=0.55, style='auto', tone=None):
     """x,y = baseline. rise: 0..1 tiến trình trồi lên từ sau mép."""
+    if INGOT['on']:
+        return ingot_text(img, txt, size, x, y, op, align, tracking, rise, upper, tone or INGOT['tone'])
     spr, base, lpad, rx = text_sprite(txt, k, int(size), tracking, grad, shadow, upper)
     gw = rx - lpad
     xx = x - lpad if align == 'l' else (x - lpad - gw / 2 if align == 'c' else x - lpad - gw)
@@ -150,7 +155,7 @@ def ring(img, x, y, r, th, op):
     lay = np.zeros(img.shape[:2], np.float32)
     cv2.circle(lay, (int(x * 4), int(y * 4)), int(r * 4), 1.0, max(1, int(th)), cv2.LINE_AA, shift=2)
     a = (lay * op)[..., None]
-    img[:] = np.clip(img * (1 - a) + 255 * a, 0, 255).astype(np.uint8)
+    img[:] = np.clip(img * (1 - a) + np.array((150, 214, 240), np.float32) * a, 0, 255).astype(np.uint8)
 
 def pin(img, x, y, t, label='THỬA 717', sub=None, stem=86, side='c', big=None, op=1.0, scale=1.0, tag=None):
     """Ghim kiểu minimal: chấm trắng tâm rêu + vòng lan nhẹ + que mảnh + nhãn chữ trồi lên.
@@ -159,13 +164,13 @@ def pin(img, x, y, t, label='THỬA 717', sub=None, stem=86, side='c', big=None,
     if t < 0 or op <= 0: return
     s = scale
     p = ease(t / 0.35)
-    dot(img, x, y, 9 * s * p, (255, 255, 255), op)
+    dot(img, x, y, 9 * s * p, LWHITE, op)
     dot(img, x, y, 4.2 * s * p, MOSS, op)
     ph = (t % 1.6) / 1.6
     ring(img, x, y, (12 + 30 * ph) * s, 2, op * (1 - ph) * 0.8 * p)
     st = stem * s * ease((t - 0.1) / 0.4)
     if st > 1:
-        aa_line(img, [(x, y - 11 * s), (x, y - 11 * s - st)], (255, 255, 255), 2.5, op * 0.95)
+        grad_line(img, (x, y - 11 * s), (x, y - 11 * s - st), LGOLD, LWHITE, 2.5, op * 0.95, 0.4)
     top = y - 11 * s - stem * s - 14 * s
     al = {'c': 'c', 'l': 'l', 'r': 'r'}[side]; tx = x if side == 'c' else (x - 2 * s if side == 'r' else x + 2 * s)
     if big:
@@ -226,7 +231,7 @@ def crystal(img, x, y, w, h, op=1.0, r=24):
     sh = cv2.GaussianBlur(np.roll(m, 8, 0), (0, 0), 10) * (1 - m) * 0.28 * op
     roi = roi * (1 - sh[..., None])
     # lòng thẻ: nhoè rất nhẹ + sáng lên chút
-    bl = cv2.GaussianBlur(np.roll(np.roll(roi, 3, 0), 2, 1), (0, 0), 1.0) * 0.58 + 255 * 0.42          # trong suốt, khúc xạ nhẹ (lệch 2–3 px)
+    bl = cv2.GaussianBlur(np.roll(np.roll(roi, 3, 0), 2, 1), (0, 0), 1.0) * 0.74 + 18 * 0.26          # trong suốt, khúc xạ nhẹ (lệch 2–3 px)
     yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
     u = np.clip(1 - ((xx - ox) / max(w, 1) * 0.55 + (yy - oy) / max(h, 1) * 0.9), 0, 1)   # ánh sáng chéo từ góc trên trái
     spec = (u ** 2.2) * 0.30
@@ -306,6 +311,7 @@ def tag_pin(img, x, y, t, small='Lô góc', big='362 m²', stem=70, scale=1.0, o
 
 
 def ink_text(img, txt, size, x, y, op=1.0, col=(24, 46, 38), shine=True):
+    if INGOT['on']: return ingot_text(img, txt, size, x, y, op, 'l', 0.0, None, False, 'rose', shine=shine)
     """chữ đậm màu xanh rêu đậm trên thẻ pha lê, vệt vàng kim chạy qua — x,y = baseline trái"""
     spr, base, lpad, rx = text_sprite(txt, 'semi', int(size), -0.01, False, 0.0, False)
     f = FILL[id(spr)]; h, w = f.shape
@@ -339,7 +345,7 @@ def grad_line(img, p0, p1, c0, c1, th, op=1.0, glow=0.5, spark=None):
     roi = img[by0:by1, bx0:bx1].astype(np.float32)
     img[by0:by1, bx0:bx1] = np.clip(roi * (1 - a) + col[..., ::-1] * a, 0, 255).astype(np.uint8)
 
-LGOLD = (240, 200, 110); LWHITE = (255, 255, 255); LAQUA = (150, 232, 218)
+LGOLD = (214, 158, 60); LWHITE = (255, 236, 178); LAQUA = (190, 134, 48)   # đồng bộ vàng thỏi (anh Vũ 8/12)
 def line_pin(img, x, y, t, small='Lô góc', big='362 m²', stem=110, scale=1.0, op=1.0, side=None):
     """ghim kiểu line sáng: chấm phát sáng + que gradient vàng→trắng + đường ngang dẫn chữ, chữ nhỏ vàng / số lớn gradient sáng"""
     if t < 0 or op <= 0: return
@@ -423,15 +429,10 @@ def prism_pin(img, base, top, t, small='Lô góc', big='362 m²', op=1.0, scale=
     if q > 0:
         cx = float(topp[:, 0].mean()); ty = float(topp[:, 1].min())
         st = 100 * scale * ease(q)
-        grad_line(img, (cx, ty), (cx, ty - st), LWHITE, LWHITE, 2 * scale, op, 0.4)
+        grad_line(img, (cx, ty), (cx, ty - st), LGOLD, LWHITE, 2 * scale, op, 0.4)
         yb = ty - 100 * scale - 18 * scale
-        text(img, big, 'semi', 60 * scale, cx, yb, op, 'c', -0.02, rise=(t - 1.05) / 0.5, style='bright', shadow=0.7)
-        r1 = (t - 1.15) / 0.5
-        if r1 > 0:
-            spr, b1, l1, rr = text_sprite(small, 'bvb', int(24 * scale), 0.2, False, 0.7, True); f = FILL[id(spr)]
-            g = gold(spr.shape[0], spr.shape[1], 0); s2 = spr.copy(); s2[..., :3] = spr[..., :3] * (1 - f[..., None]) + g * f[..., None]
-            w1 = rr - l1; yb2 = yb - 60 * scale * 0.97; qq = expo(r1)
-            blit(img, s2, cx - l1 - w1 / 2, yb2 - b1 + (1 - qq) * 20 * scale, op, clip_y=yb2 + 8 * scale)
+        text(img, big, 'semi', 64 * scale, cx, yb, op, 'c', 0.0, rise=(t - 1.05) / 0.5, tone='gold')
+        ingot_text(img, small, 33 * scale, cx, yb - 64 * scale * 1.02, op, 'c', 0.12, rise=(t - 1.15) / 0.5, upper=True, tone='gold')
 
 
 def float_pin(img, x, y, t, small='Lô góc', big='362 m²', stem=110, scale=1.0, op=1.0):
@@ -443,10 +444,26 @@ def float_pin(img, x, y, t, small='Lô góc', big='362 m²', stem=110, scale=1.0
     st = stem * s * ease((t - 0.1) / 0.4)
     if st > 1: grad_line(img, (x, y - 10 * s), (x, y - 10 * s - st), LGOLD, LWHITE, 2.4 * s, op, 0.5)
     yb = y - 10 * s - stem * s - 18 * s
-    text(img, big, 'semi', 60 * s, x, yb, op, 'c', -0.02, rise=(t - 0.4) / 0.5, style='bright', shadow=0.7)
-    r1 = (t - 0.5) / 0.5
-    if r1 > 0:
-        spr, b1, l1, rr = text_sprite(small, 'bvb', int(24 * s), 0.2, False, 0.7, True); f = FILL[id(spr)]
-        g = gold(spr.shape[0], spr.shape[1], 0); s2 = spr.copy(); s2[..., :3] = spr[..., :3] * (1 - f[..., None]) + g * f[..., None]
-        w1 = rr - l1; yb2 = yb - 60 * s * 0.97; qq = expo(r1)
-        blit(img, s2, x - l1 - w1 / 2, yb2 - b1 + (1 - qq) * 20 * s, op, clip_y=yb2 + 8 * s)
+    text(img, big, 'semi', 64 * s, x, yb, op, 'c', 0.0, rise=(t - 0.4) / 0.5, tone='gold')
+    ingot_text(img, small, 33 * s, x, yb - 64 * s * 1.02, op, 'c', 0.12, rise=(t - 0.5) / 0.5, upper=True, tone='gold')
+
+
+def ingot_sprite(txt, size, tone='gold', tracking=0.0, upper=False):
+    spr, base, lpad, rx = text_sprite(txt, 'lpv', int(size), tracking, False, 0.0, upper)
+    f = FILL[id(spr)]
+    rgb, al = _ingot(f, tone, key=(txt, int(size), tracking, upper))
+    return np.dstack([rgb, al]).astype(np.float32), base, lpad, rx
+
+def ingot_text(img, txt, size, x, y, op=1.0, align='l', tracking=0.0, rise=None, upper=False, tone='gold', shine=None):
+    spr, base, lpad, rx = ingot_sprite(txt, size, tone, tracking, upper)
+    gw = rx - lpad
+    xx = x - lpad if align == 'l' else (x - lpad - gw / 2 if align == 'c' else x - lpad - gw)
+    if shine if shine is not None else SHINE['on']:
+        b_ = sweep(spr.shape[0], spr.shape[1], xx, force=True)
+        if b_ is not None:
+            spr = spr.copy(); spr[..., :3] += (np.array((255, 250, 230), np.float32) - spr[..., :3]) * b_ * 0.7 * (spr[..., 3:4] > 0.5)
+    dy = 0; cy = None
+    if rise is not None:
+        q = expo(rise); dy = (1 - q) * size * 1.2; cy = y + size * 0.3
+    blit(img, spr, xx, y - base + dy, op, clip_y=cy)
+    return gw

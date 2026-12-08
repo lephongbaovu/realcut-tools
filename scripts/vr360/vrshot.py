@@ -27,7 +27,8 @@ def cam(keys, t):
             return tuple(a[i] + (b[i] - a[i]) * u for i in (1, 2, 3))
     return keys[-1][1:]
 
-def shot(out, sid, dur, keys, pins=(), lines=(), blur_thr=0.7, post=None):
+def shot(out, sid, dur, keys, pins=(), lines=(), blur_thr=0.7, post=None, tone='gold'):
+    ov.INGOT['tone'] = tone
     c = cube(sid); dr = drone(sid)
     def P(lat, lng, elev, y, p, f):
         yy, pp, dist = ypr(lat, lng, elev, dr)
@@ -67,14 +68,14 @@ def shot(out, sid, dur, keys, pins=(), lines=(), blur_thr=0.7, post=None):
                 continue
             if pn.get('small'):
                 a = ov.ease((t - pn['t0']) / 0.3)
-                ov.dot(img, q[0], q[1], 8.5 * a, (255, 255, 255), op); ov.dot(img, q[0], q[1], 3.6 * a, ov.MOSS, op)
+                ov.dot(img, q[0], q[1], 8.5 * a, ov.LWHITE, op); ov.dot(img, q[0], q[1], 3.6 * a, ov.MOSS, op)
                 if not (40 < q[0] < W - 40 and 0.15 * H < q[1] < H * 0.88): continue
                 if not pn['label']:
                     ov.ring(img, q[0], q[1], 7 + 14 * ov.ease((t - pn['t0']) / 0.6), 2, op * (1 - ov.ease((t - pn['t0']) / 0.6)))
                     continue
                 gw = ov.text_sprite(pn['label'], 'bvb', 26, 0.06, False, 0.95, False)[3] - ov.text_sprite(pn['label'], 'bvb', 26, 0.06, False, 0.95, False)[2]
-                if q[0] + 16 + gw < W - 50: ov.text(img, pn['label'], 'bvb', 26, q[0] + 16, q[1] + 9, op, 'l', 0.06, rise=(t - pn['t0'] - 0.05) / 0.45, shadow=0.95)
-                else: ov.text(img, pn['label'], 'bvb', 26, q[0] - 16, q[1] + 9, op, 'r', 0.06, rise=(t - pn['t0'] - 0.05) / 0.45, shadow=0.95)
+                if q[0] + 16 + gw < W - 50: ov.text(img, pn['label'], 'bvb', 30, q[0] + 16, q[1] + 9, op, 'l', 0.06, rise=(t - pn['t0'] - 0.05) / 0.45, shadow=0.95)
+                else: ov.text(img, pn['label'], 'bvb', 30, q[0] - 16, q[1] + 9, op, 'r', 0.06, rise=(t - pn['t0'] - 0.05) / 0.45, shadow=0.95)
             else:
                 ov.pin(img, q[0], q[1], t - pn['t0'], op=op, **pn.get('kw', {}))
         if post: post(img, t)
