@@ -23,7 +23,7 @@ Cắt theo lời (cuối từ khoá / đầu câu) hoặc phách nhạc (`beatsn
 Bản đồ cùng khu vực thì nối liền (ranh → zoom → đường đi), không cắt cứng giữa chúng.
 
 ## Chữ
-Hiện khi cảnh khớp chữ (vd "SIÊU TRUNG TÂM" khi đã vào cảnh TTTM), giữ đến khi chuyển cảnh · thẻ số không chồng chữ lớn · hai ý ngang nhau → `layout: stack3`.
+Hiện khi cảnh khớp chữ (vd "Siêu trung tâm" khi đã vào cảnh TTTM), giữ đến khi chuyển cảnh · thẻ số không chồng chữ lớn · hai ý ngang nhau → `layout: stack3`.
 
 ## Âm thanh
 Tiếng hiệu ứng trước hình 1–2 khung, thưa (nhiều nghe rẻ) · có thể lặng ngắn trước chỗ drop · đổi mức thì đo bằng `levels`, nghe cả kiểu loa điện thoại (cắt < 300 Hz) lẫn tai nghe — tiếng nhiều trầm nghe tai nghe to hơn nhiều.
@@ -38,4 +38,3 @@ Theo câu kết trong kịch bản; hotline ~2 s để kịp chụp màn hình; 
 - Đồ hoạ phối cảnh/lô đất không được sai tỉ lệ (dài 15 phải trông dài hơn ngang 10).
 - Quy hoạch: diện tích (vd 66,8 ha) lấy theo bản vẽ; lời nói làm tròn → hỏi anh.
 - Khoảng cách anh nói lệch số đo (vd 700 m vs 1,3 km đường bộ) → hiện số anh nói, báo anh trong báo cáo, caption không ghi số đó.
-- Nháp 540p 15 khung/s nhìn giựt — anh chê "giựt" thì xuất 1080p 30 khung/s cho xem độ mượt thật.

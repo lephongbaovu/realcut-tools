@@ -566,7 +566,7 @@ class FX:
                 by = H * k['y'] if 'y' in k else H * 0.638 - sz * 1.88
                 gline(img, main, 'display', sz, W / 2, by + (1 - a) * 10, op, (t - t0 - 0.12) / 0.7)
                 k2 = ease((t - t0 - 0.15) / 0.25)
-                gline(img, k.get('amp', '&'), 'serif_xbi', sz * 0.8, W / 2, by + sz * 0.90 + (1 - k2) * 6, k2 * ko)
+                gline(img, k.get('amp', '&'), 'display' if MIN['on'] else 'serif_xbi', sz * 0.8, W / 2, by + sz * 0.90 + (1 - k2) * 6, k2 * ko)
                 k3 = ease((t - t0 - 0.28) / 0.25)
                 gline(img, sub, 'display', sz, W / 2, by + sz * 1.88 + (1 - k3) * 10, k3 * ko, (t - t0 - 0.4) / 0.7)
                 return
