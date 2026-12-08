@@ -17,7 +17,8 @@ def edge_label(img,a,b,txt,cc,op):
     cs,sn=abs(R[0,0]),abs(R[0,1]);nw,nh=int(h*sn+w*cs),int(h*cs+w*sn);R[0,2]+=nw/2-w/2;R[1,2]+=nh/2-h/2
     sp=cv2.warpAffine(spr,R,(nw,nh),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
     pos=m+n*36; ov.blit(img,sp,pos[0]-nw/2,pos[1]-nh/2,op)
-def run(name,sid,dur,keys,draw):
+def run(name,sid,dur,keys,draw,ev=()):
+    json.dump({'events':list(ev)},open(O+name+'_sfx.json','w'))
     c=cube(sid); dr=drone(sid)
     w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p',O+name+'.mp4'],stdin=subprocess.PIPE)
     for fi in range(int(round(dur*FPS))):
@@ -44,7 +45,7 @@ if 'DT' in which:
             edge_label(img,P[i],P[(i+1)%9],EDGES[i]+' m',cc,ov.ease((t-tp)/0.35))
         if fr>=1:
             for q in P: ov.dot(img,q[0],q[1],4.5,ov.LWHITE,min(1,(t-T0-TD)/0.3))
-    run('DT','s66',5.3,[(0,0,79,56),(5.3,6,80,50)],d)
+    run('DT','s66',5.3,[(0,0,79,56),(5.3,6,80,50)],d,[{'kind':'route','t':T0,'d':TD}])
 def corner(name,ci,edges,dur,keys,small,big):
     def d(img,t,P):
         P=[np.array(q,np.float32) for q in P]
@@ -60,6 +61,6 @@ def corner(name,ci,edges,dur,keys,small,big):
         ov.ring(img,q[0],q[1],12+40*ph,2.5,(1-ph)*0.9*a); ov.dot(img,q[0],q[1],13*a,ov.LGOLD,0.5); ov.dot(img,q[0],q[1],7.5*a,ov.LWHITE,1)
         # cột chú thích cắm tại góc
         ov.float_pin(img,q[0],q[1],t-0.55,small=small,big=big,stem=170,scale=1.0)
-    run(name,'s66',dur,keys,d)
+    run(name,'s66',dur,keys,d,[{'kind':'route','t':0.35,'d':0.9}])
 if 'C1' in which: corner('C1',0,[[0,1,2],[0,8,7]],2.3,[(0,-62,79,56),(2.3,-56,80,53)],'Góc thứ nhất','Góc ngã ba')
 if 'C2' in which: corner('C2',7,[[7,6,5,4],[7,8,0]],2.45,[(0,48,72,58),(2.45,54,73,55)],'Góc thứ 2','Góc cua')

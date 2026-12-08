@@ -31,4 +31,4 @@ for tt,d,a in cand:
     sched.append((a['id'],round(tt,2),bool(lab)))
 print(len(sched),sum(1 for s in sched if s[2]),sched[:12])
 json.dump(sched,open('/home/claude/vr/hs_sched.json','w'))
-shot('/home/claude/vr/out/VR_HS.mp4','s252',9.25,keys,pins,tone='rose')
+shot('/home/claude/vr/out/VR_HS.mp4','s252',9.25,keys,pins,tone='rose',pin_sfx=False)

@@ -533,6 +533,7 @@ def main():
         for i in range(n): wr.write(np.ascontiguousarray(m.frame(i / FPS)))
         wr.close(); register(a.da, m.id, out, m.d)
         ev = [{'kind': 'route', 't': round(it['rel'] - 0.12, 3), 'd': round(it['dur'], 3)} for it in m.items]
+        if STYLE.get('name') == 'ingot': ev.append({'kind': 'route', 't': 0.1, 'd': 0.7})   # ghim mẫu E: viền ranh / que chạy → tiếng chạy ranh
         ev += [{'kind': 'pin', 't': round(it['rel'] - 0.12 + it['dur'], 3)} for it in m.items]   # điểm hiện → tiếng "bóp"
         if m.items: ev.append({'kind': 'out', 't': round(m.t_over - 0.1, 3)})
         save_json(os.path.join(od, f'{m.id}_sfx.json'), {'events': ev})   # mix tự thêm tiếng kết nối

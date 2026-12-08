@@ -1,3 +1,4 @@
+import os
 import sys, json, cv2, subprocess, numpy as np, math
 sys.path.insert(0, '/home/claude/vr')
 from cube import *
@@ -27,15 +28,21 @@ def cam(keys, t):
             return tuple(a[i] + (b[i] - a[i]) * u for i in (1, 2, 3))
     return keys[-1][1:]
 
-def shot(out, sid, dur, keys, pins=(), lines=(), blur_thr=0.7, post=None, tone='gold'):
+def shot(out, sid, dur, keys, pins=(), lines=(), blur_thr=0.7, post=None, tone='gold', pin_sfx=True, extra_ev=()):
     ov.INGOT['tone'] = tone
+    # tiếng: mỗi đoạn chạy viền ranh / đường khoảng cách = 'route' (tiếng chạy ranh), mỗi điểm hiện = 'pin' (tiếng "bóp") — anh Vũ 8/12
+    ev = [dict(kind='route', t=round(pn['t0'], 3), d=0.7) for pn in pins if pn.get('prism')]
+    ev += [dict(kind='route', t=round(l[1], 3), d=round(l[2] - l[1], 3)) for l in lines]
+    if pin_sfx: ev += [dict(kind='pin', t=round(pn['t0'], 3)) for pn in pins if not pn.get('prism')]
+    ev += list(extra_ev)
+    json.dump({'events': sorted(ev, key=lambda e: e['t'])}, open(out.replace('.mp4', '_sfx.json'), 'w'))
     c = cube(sid); dr = drone(sid)
     def P(lat, lng, elev, y, p, f):
         yy, pp, dist = ypr(lat, lng, elev, dr)
         return c.project([vec(yy, pp)], y, p, f)[0]
     w = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
-    n = int(round(dur * FPS))
+    n = 0 if os.environ.get('VR_DRY') else int(round(dur * FPS))
     for fi in range(n):
         t = fi / FPS; ov.NOW['t'] = t
         y, p, f = cam(keys, t); y2, p2, f2 = cam(keys, t + 1 / FPS)

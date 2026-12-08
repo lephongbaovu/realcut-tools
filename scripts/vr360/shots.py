@@ -1,6 +1,7 @@
 import sys; sys.path.insert(0,'/home/claude/vr')
 from vrshot import *
-O='/home/claude/vr/out/'
+import os
+O=os.environ.get('VR_OUT','/home/claude/vr/out/')
 A=[a for a in D['amenities']]
 def am(i): return [a for a in A if a['id']==i][0]
 which=sys.argv[1:]
@@ -37,6 +38,6 @@ if 'M' in which:
     pins+=[dict(lat=a['lat'],lng=a['lng'],elev=a.get('elev',0),t0=3.3+0.35*i,t1=5.95,small=True,label=n) for i,(a,n) in enumerate(zip(nam,['Vịnh Vũng Rô','Núi Đá Bia','Mũi Điện']))]
     pins+=[dict(lat=be[0],lng=be[1],t0=8.85,kw=dict(label='Bãi biển',big='80 m',stem=110,scale=1.0)), LOTPIN(9.05,stem=50,scale=0.9)]
     lines=[([LOT,(hv['lat'],hv['lng'])],1.0,1.6,ov.LGOLD,2.5),([LOT]+[tuple(q) for q in L['beach_path']],8.8,9.4,ov.LGOLD,2.5)]
-    shot(O+'VR_MAP.mp4','s252',9.95,keys,pins,lines,blur_thr=1.6)
+    shot(O+'VR_MAP.mp4','s252',9.95,keys,pins,lines,blur_thr=1.6,extra_ev=[dict(kind='out',t=2.25),dict(kind='out',t=5.95),dict(kind='out',t=8.2)])
 if 'OPEN' in which:
     shot(O+'VR_OPEN.mp4','s252',7.0,[(0,20,58,74),(3.5,45,66,66),(7.0,66,71,58)],[LOTPIN(0.9)])
