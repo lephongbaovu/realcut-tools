@@ -205,7 +205,8 @@ def main():
     for pl in A.get('plot', []):                # đồ hoạ lô đất: tiếng chạy viền khi ranh được vẽ
         keep.append((ranh(pl.get('draw', 0.8)), pl['t0'], rdb))
     if cfg.get('map_sfx', True):
-        lv = {'out': cfg.get('sfx_db', {}).get('out', -27)}
+        lv = {'out': cfg.get('sfx_db', {}).get('out', -27), 'pin': cfg.get('sfx_db', {}).get('pin', -25)}   # pin = điểm hiện trên bản đồ → tiếng "bóp" (8/12)
+        lib.setdefault('pin', sfx_path('bubble'))
         for b in E.get('broll', []):
             src = str(b.get('src', ''))
             mp = os.path.join(a.da, 'broll_916', os.path.splitext(os.path.basename(src))[0] + '_sfx.json')
@@ -218,6 +219,7 @@ def main():
     for e in cfg.get('sfx', []):               # danh sách tay: giữ hết (file = đường dẫn hoặc tên trong thư viện SFX_LIB)
         f_ = e['file']; keep.append((sfx_path(f_), e['t'], e.get('db', SFX_LIB.get(f_, -12))))
     for k in A.get('keywords', []):              # tiếng nhấn gắn theo chữ: "sfx": tên thư viện, "sfx_t": giây (mặc định t0), "sfx_db"
+        if k.get('stack') and not k.get('sfx') and A.get('style', 'ingot') == 'ingot': k = dict(k, sfx='thock', sfx_db=-22)   # thẻ pha lê = tiếng "gõ" (8/12)
         if k.get('sfx'):
             keep.append((sfx_path(k['sfx']), k.get('sfx_t', k['t0']), k.get('sfx_db', SFX_LIB.get(k['sfx'], -24))))
     keep.sort(key=lambda e: e[1])

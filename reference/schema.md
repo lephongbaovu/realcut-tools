@@ -1,10 +1,10 @@
 # Cấu trúc file dự án realcut (cập nhật 8/12/2026)
 Mọi mốc = GIÂY của `cut.mp4` (sau 1.1× và cắt lặng) — tra bằng `realcut.py phrases DA`.
-Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. Mẫu đã duyệt: `templates/duan_*` (dự án), `templates/datnen_*` (lô 10×15, móc giá + đồ hoạ lô), `templates/eaning_*` (đất nền + bản đồ + extras) — chỉ mở khi cần xem một khoá. Mẫu làm thời chữ v2 nên từ khoá viết IN HOA; kiểu minimal viết thường, hoa đầu ý + tên riêng.
-**Bỏ trống = mặc định script = bộ VÀNG THỎI XƯỚC (mục 2b, `style` mặc định `ingot` từ 8/12) cho chữ, ghim, đường, ranh, bản đồ, extras.** `"style": "minimal"` = bộ trắng cũ. Ghi chú cũ: (Inter trắng phẳng, nhãn nhỏ IN HOA, ô nhãn xanh rêu, màu chữ tự đổi theo nền — chốt 8/12), watermark, nhạc, mọi mức âm. `"style": "v2"` = bộ chữ cũ vàng xước LPV + bạch kim (chỉ khi anh yêu cầu). Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
+Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. Mẫu đã duyệt: `templates/langlo_*` (đất nền + VR360 + bộ vàng thỏi xước).
+**Bỏ trống = mặc định script = bộ VÀNG THỎI XƯỚC (mục 2b, `style` mặc định `ingot` từ 8/12) cho chữ, ghim, đường, ranh, bản đồ, extras.** Watermark, nhạc, mọi mức âm cũng là mặc định. Chỉ ghi khoá khi anh Vũ yêu cầu đổi.
 
 ## 0 · Cách viết nhanh (đi lần lượt theo lời anh)
-1. Câu nói giá → `hook` · tên dự án → `wordmark` hoặc keyword `big: true` · ý anh nhấn → `keywords` · liệt kê nhấn mạnh → keyword `stack` zigzag · con số → thẻ `stat` · kích thước lô → `plot` · chương → thẻ `chapter` · câu "anh chị nào quan tâm…" → `hotline_card`. Không dùng hiệu ứng nào mà lời không có chỗ cho nó.
+1. Câu nói giá → `hook` · tên dự án → `wordmark` hoặc keyword `big: true` · ý anh nhấn → `keywords` · liệt kê → keyword `stack` (thẻ pha lê, mục 2c) · con số → thẻ `stat` · kích thước lô → `plot` · chương → thẻ `chapter` · câu "anh chị nào quan tâm…" → `hotline_card`. Không dùng hiệu ứng nào mà lời không có chỗ cho nó.
 2. `pos`: cảnh người nói → `top` (tự đặt trên đỉnh đầu); trên B-roll bỏ `pos` → tự nằm dải trên (y 0.25).
 3. `transitions` ở điểm cắt cảnh trong nguồn + khi vào/ra bản đồ; `whip` cùng hướng chuyển động máy.
 4. `audio.sfx` cho tiếng gắn tay (giá nhắc lại = `tinh_tien`, "tăng giá" = `apple_pay`).
@@ -51,22 +51,22 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
    {"t0": 11.0, "t1": 13.2, "main": "Full thổ cư", "label": "Pháp lý", "chip": "Sổ riêng", "pos": "top"},
    {"t0": 14.1, "t1": 15.3, "main": "Bậc nhất", "size": 150, "anim": "slam", "sfx": "pop_punch"},
    {"t0": 20.0, "t1": 21.4, "main": "Cam kết", "sub": "bàn giao đúng hạn", "anim": "wipe", "sfx": "shimmer_soft"},
-   {"t0": 30.1, "t1": 33.0, "main": "NHÌN THẤY", "stack": true, "x": 0.38, "y": 0.27, "size": 80, "pop": 0.2, "sfx": "thock"},
-   {"t0": 60.2, "t1": 63.0, "main": "5×30", "stack": true, "small": true, "x": 0.62, "y": 0.33}
+   {"t0": 30.1, "t1": 33.0, "main": "Nhìn thấy", "stack": true},
+   {"t0": 30.9, "t1": 33.0, "main": "Cảm nhận", "stack": true}
  ],
  //  pos: top = trên đỉnh đầu người nói (tự thu nhỏ nếu chạm mép) · bỏ trống trên B-roll = dải trên y 0.25
  //  MINIMAL (mặc định 8/12): main viết thường, hoa đầu ý + tên riêng ("Trung tâm Buôn Ma Thuột"; số giữ nguyên "5 × 30 m")
 //    label = nhãn ngữ cảnh nhỏ IN HOA ở TRÊN chữ lớn (chỉ khi lời có: "Pháp lý", "Vị trí") · sub = dòng nhỏ IN HOA ở DƯỚI, theo đúng lời
 //    chip = ô nhãn xanh rêu dưới cùng, 1–2 lần/video (FULL THỔ CƯ, số chương) · chip_fill (mặc định "moss")
-//    align: left (mặc định trên B-roll, lề x 0.11 = kw_lm) | center (mặc định trên người / zigzag / có x)
+//    align: left (mặc định trên B-roll, lề x 0.11 = kw_lm) | center (mặc định trên người / thẻ liệt kê / có x)
 //    anim bỏ trống = trồi lên từ sau mép (expo 0.55 s) · "fade" = mờ + nhích · slam | wipe | blur vẫn dùng được
 //    màu chữ TỰ ĐỘNG theo nền dưới chữ: tối/vừa → trắng + bóng mềm (vừa sáng: bóng đậm hơn) · rất sáng → chữ xanh đen #141C18
 //    legacy: true = vẽ mục này theo kiểu cũ
-//  size: cấp 1 = 150, cấp 2 = 112 (minimal tự giới hạn 124, big 150 nếu bỏ trống) · sub_size · y · y_sub · x · max_w (≤ 0.78)
+//  size: cấp 1 = 150, cấp 2 = 112 (tự giới hạn 124, big 150 nếu bỏ trống) · sub_size · y · y_sub · x · max_w (≤ 0.78)
  //  big: true = tên dự án cực to · layout: "stack3" = main / & / sub cùng cỡ
  //  anim: slam | wipe | blur (bỏ trống = hiện mờ + nhích lên) · anim_d · có anim thì bỏ pop
- //  strike: giây gạch ngang chữ lớn (minimal: vạch trắng) (đi với sfx "swipe", sfx_t = strike)
- //  stack: true + x, y = dòng zigzag · small: true = chữ nhỏ IN HOA giãn (ý phụ, không tiếng)
+ //  strike: giây gạch ngang chữ lớn (đi với sfx "swipe", sfx_t = strike)
+ //  stack: true = một thẻ pha lê trong nhóm liệt kê (mục 2c)
  //  sfx / sfx_t / sfx_db: tiếng nhấn gắn theo chữ (bảng mục 7)
 
  "plot": [                               // ĐỒ HOẠ LÔ ĐẤT ngang × dài, đúng tỉ lệ
@@ -76,10 +76,10 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
  ],
  "cards": [
    {"t": 26.8, "d": 2.8, "type": "stat", "value": "152", "unit": "căn", "label": "nhà phố thương mại", "y": 0.29},
-   {"t": 52.4, "d": 1.3, "type": "chapter", "num": "01", "text": "Vay ngân hàng", "y": 0.30},   // chỉ thẻ chương tối nền · minimal: ô số rêu + tên chương chữ lớn + gạch trắng
+   {"t": 52.4, "d": 1.3, "type": "chapter", "num": "01", "text": "Vay ngân hàng", "y": 0.30},   // chỉ thẻ chương tối nền
    {"t": 52.5, "d": 7.9, "type": "source", "text": "Theo CSBH của CĐT", "y": 0.185, "font": "medium_italic"}
  ],
- "hotline_card": {"t0": 46.46, "t1": 48.67, "number": "0949.435.499", "x": 0.80, "y": 0.20},   // minimal: nhãn nhỏ "label" (mặc định LE PHONG VU) + số chữ lớn trắng + gạch mảnh, không thẻ kính
+ "hotline_card": {"t0": 46.46, "t1": 48.67, "number": "0949.435.499", "x": 0.80, "y": 0.20},   // nhãn LE PHONG VU font watermark đỏ rượu vang + số vàng thỏi + gạch vàng (tự động)
  "transitions": [[5.13, "zoom"], [26.80, "whip"]],
 
  "audio": {
@@ -91,6 +91,12 @@ Quyết định phong cách nằm ở SKILL.md; file này chỉ là khoá json. 
 ```
 Khoá cũ vẫn chạy nhưng **không dùng** (trái mặc định đã chốt): `chips`, `quote`, `offer`, `stats`, `road`, `end`, `leaks`, `subs`, thẻ `label`/`spec`, `pos: "low"/"auto"`, `"style": "classic"`/`"v2"`, `display_font`, `sub_color`, `big_material`, `sub_material`.
 
+
+## 2c · LIỆT KÊ = THẺ PHA LÊ (mặc định 8/12)
+- Mọi keyword `"stack": true` → thẻ pha lê (kính trong, ánh sáng chéo, viền vát) + chữ LPV vàng hồng xước + tiếng `thock` (tự thêm). Cùng `t1` = một nhóm: script tự xếp so le trái/phải từ y 0.215, bước 0.066, `size` 62 — chỉ cần `t0` (đúng lúc nói), `t1`, `main`. Ghi `x`/`y`/`size` khi muốn đè.
+
+## 2d · BẢN ĐỒ — GHIM LÔ MẪU E (mặc định 8/12)
+- `map.json` → `home.poly`: ranh lô `[[lat, lon], …]` theo sổ → ranh chạy viền vàng, khối kính mọc lên, nhãn nổi; `home.tag` (nhãn nhỏ, vd "Lô góc"), `home.area` (vd "362 m²"), `home.h_px` (chiều cao khối, mặc định 85). Không có `poly` → chấm vàng + que + nhãn. Mỗi điểm tiện ích hiện → tiếng `bubble` ("bóp", tự thêm). Bản VR360 dùng cùng ghim (`scripts/vr360/ov.py`). Có tour VR360 → dùng VR360; không có → bản đồ vệ tinh.
 
 ## 2b · Bộ chữ VÀNG THỎI XƯỚC (mặc định từ 8/12/2026 — video Làng Lò 717) — script tự đặt các khoá dưới (ghi ra để đổi)
 ```json
@@ -145,10 +151,10 @@ nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau ng�
  "cards": {"MAP1": [{"item": 0, "src": "nutgiao.jpg", "crop": [0, 380, 436, 625]}, {"item": 1, "src": "trungtam.mov", "in": 4.0, "stem": "elbow"}]}
 }
 ```
-- `pair` → `broll_916/<id>.mp4`: nền than ấm, 2 khung viền (minimal: trắng) + nhãn nhỏ. Câu nói số lô/diện tích; dùng lần 2 thì `"in": 4.3`.
+- `pair` → `broll_916/<id>.mp4`: nền than ấm, 2 khung viền vàng + nhãn nhỏ. Câu nói số lô/diện tích; dùng lần 2 thì `"in": 4.3`.
 - `ranh` → ranh xã/phường (dữ liệu 2025, tự tải) line sáng chạy → zoom liền mạch vào lô, khung cuối trùng khung đầu `map` (nối không thấy cắt). Đặt ngay trước bản đồ; keyword tên xã dải trên.
 - `zone` → khu quy hoạch: ranh `poly` (lat,lon theo bản vẽ, canh theo đường thật trên vệ tinh) line chạy (`t_draw`) → vạch sáng quét lộ phối cảnh (`t_reveal`; thêm `audio.sfx` shimmer_soft lúc t + t_reveal[0]). `image_pts` = 3 điểm trên ảnh ↔ `poly_pts` (chỉ số đỉnh, hoặc [i, j] = trung điểm). Luôn ghi "PHỐI CẢNH MINH HOẠ".
-- `cards` → thẻ ảnh/video bật ra từ điểm đến lúc đường chạy tới, dây nối (minimal: trắng), tự né đường/ghim/thẻ km, thu về trước đoạn kế. `t0/t1` bỏ trống = tự tính; ảnh dọc thì `crop` lấy phần 16:9. `map` chạy lại thì chạy lại `extras cards`.
+- `cards` → thẻ ảnh/video bật ra từ điểm đến lúc đường chạy tới, dây nối vàng, tự né đường/ghim/thẻ km, thu về trước đoạn kế. `t0/t1` bỏ trống = tự tính; ảnh dọc thì `crop` lấy phần 16:9. `map` chạy lại thì chạy lại `extras cards`.
 
 ## 7 · Thư viện tiếng (`sfx` theo chữ / `audio.sfx`)
 | tên | dùng cho |
@@ -161,7 +167,8 @@ nền → watermark (chìm dưới cùng) → thẻ → móc giá (lớp sau ng�
 | `shimmer_soft` | chữ `wipe`, quét phối cảnh |
 | `swipe` | vạch `strike` |
 | `vip_reveal` | khí dâng → chốt cửa trầm + hợp âm ấm ngân (không chuông) — chữ về đẳng cấp/riêng tư: PHÒNG VIP, khu khách hàng thân thiết |
-| `thock` / `puff` / `bubble` | dòng zigzag — chọn 1 loại cả video (mặc định thock; puff sang/chậm; bubble nhanh/trẻ) |
+| `thock` | tiếng "gõ" — mỗi thẻ pha lê liệt kê (tự thêm) |
+| `bubble` | tiếng "bóp" — mỗi điểm hiện trên bản đồ / VR360 (tự thêm trên bản đồ vệ tinh) |
 Tiếng nhấn chính 3–7/video, cách ≥ 2.5 s, không đè whoosh. Whoosh chuyển cảnh và tiếng chạy ranh tự thêm. Không "ting"/chuông nào khác.
 
 ## 8 · Âm thanh & đo
@@ -172,15 +179,6 @@ Tiếng nhấn chính 3–7/video, cách ≥ 2.5 s, không đè whoosh. Whoosh c
 ## 9 · Cận người nói & cắt theo phách
 - `realcut.py cut AROLL DA --zoom 1.6 --head-y 0.47`: cắt khung cận từ nguồn độ phân giải cao (DJI 1728×3072 → 1080×1920 không mất nét), đỉnh đầu ở 0.47 khung.
 - `realcut.py beatsnap DA [--max 0.15] [--lock t,…]`: dời điểm cắt B-roll (+ chuyển cảnh trùng) về phách nhạc ±0.15 s, chữ giữ theo lời. Chạy sau khi chốt edit.json, trước `base`; bản cũ lưu `*_prebeat.json`.
-
-## 10 · Chữ sau người & khối chữ 3D phối cảnh (thêm 30/11/2026 — ERA City nhà bán hàng, chờ anh Vũ chốt)
-Thêm vào từng mục `keywords`:
-- `"behind": true` — chữ nằm SAU người nói: vẽ ở lớp riêng, người phủ lên qua matte (đã lấp lỗ thủng + nới mép). Không đặt `aroll_zoom` trong đoạn có chữ sau người (matte không theo zoom).
-- (kiểu v2 — minimal hạn chế dùng, khối ra màu bạch kim) `"persp": {"yaw": 28, "pitch": 0, "depth": 22, "swing": 55, "swing_p": 0, "drift": 7, "drift_p": 2.5}` — KHỐI CHỮ 3D XOAY PHỐI CẢNH (nâng cấp 30/11: khối đùn dày dần ra sau khi hiện, tự xoay trôi nhẹ `drift` độ suốt lúc hiện cho cảm giác khối thật, mép trước có viền sáng, vệt sáng chỉ quét mặt chữ; `swing_p` = vào bằng ngả từ trên xuống — dùng cho chữ chốt cuối): khối vàng xước đùn dày theo hướng xa, xoay như bảng chữ gắn nghiêng; vào bằng xoay bản lề (`swing` độ, 0.55 s) rồi vệt sáng chéo chạy qua. `main` xếp tầng bằng `|` ("PHÒNG|VIP"), `sub` = dòng bạch kim dưới (`sub_size`), `size` cỡ dòng (~60–100), `x`/`y` = tâm khối. yaw > 0 khi đặt bên TRÁI (mặt quay vào giữa), < 0 bên phải; `pitch` âm/dương = ngả theo trần/sàn.
-- Tư duy đặt (anh Vũ 30/11): chữ KHÔNG che điểm nổi bật của cảnh (màn LED, logo, cửa, sa bàn, màn cảm ứng) — xem khung sạch đầu/giữa/cuối đoạn, chọn khoảng trống hai bên/trần; cỡ vừa với bối cảnh, không quá to.
-- Ví dụ: `{"t0": 42.6, "t1": 47.4, "main": "PHÒNG|VIP", "sub": "RIÊNG TƯ TUYỆT ĐỐI", "size": 96, "sub_size": 26, "x": 0.25, "y": 0.47, "behind": true, "persp": {"yaw": 30}}`
-- (chỉ kiểu `"style": "v2"`) Màu chữ lớn thay thế (ads.json gốc `"big_material"`): `gold_brushed` (mặc định của v2) · `gold_deep` (vàng đậm hổ phách — anh Vũ chốt cho ERA City nhà bán hàng 30/11: nội thất sáng/kem/nhiều chi tiết vàng thì vàng đậm tách nền tốt hơn) · `bronze_brushed` (đồng tối) · `champagne_brushed` (nhạt, khó đọc trên nền kem).
-- Chữ ngay SAU ĐẦU (kiểu bìa tạp chí): `behind: true`, không `persp`, `y` ≈ ngang mặt (đỉnh đầu + ~0.07), chọn cảnh người đứng yên giữa khung, sau đầu là mảng trơn — vd mở đầu ĐỊA ĐIỂM HOT.
 
 ## 11 · Cân sáng cảnh ngược sáng (`edit.json` → `relight`, thêm 30/11/2026)
 `"relight": [{"t0": 72.4, "t1": 87.0, "shadow": 0.45, "person": 0.55, "sat": 0.12, "fade": 0.8}]` — nâng vùng tối/trung (giữ cửa kính sáng, cuộn sáng mềm không cháy), `person` = sáng thêm riêng người nói qua matte, cộng sáng đều 3 kênh nên không ám màu. Chạy lại `base`.

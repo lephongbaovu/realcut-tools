@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np, cv2
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import Writer, load_json, save_json, die, PALETTE, set_display_font, apply_style
+from common import Writer, load_json, save_json, die, PALETTE, set_display_font, apply_style, STYLE
 import textfx as T
 
 W, H, FPS = 1080, 1920, 30
@@ -310,6 +310,8 @@ class Map:
     # —— thẻ & bố trí nhãn ——
     def sprites(self):
         self.pin = T.pin_icon(78)
+        pl = self.s['home'].get('poly')            # ranh lô [[lat, lon], …] (theo sổ) → khối lô 3D mẫu E
+        self.hpoly = [self.f(parse_at(q)) for q in pl] if pl else None
         self.hname = T.sprite(T.nfc(self.home_name.upper()), 'display', T.fit_size(self.home_name.upper(), 'display', 54, W * 0.7), 'gold', shadow=0.4) if self.home_name else None
         lab = self.s['home'].get('label')          # chữ nhỏ cạnh ghim, vd "Vị trí" (dùng khi bỏ thẻ tên)
         self.hlab = T.sprite(T.nfc(lab.upper()), 'semibold', 30, 'cream', tracking=0.24, shadow=0.7) if lab else None
@@ -411,9 +413,21 @@ class Map:
                     hd = tuple(int(v) for v in part[-1])
                     _blend(img, lambda L: cv2.circle(L, hd, 16, GOLD_HI, -1, cv2.LINE_AA), 0.35)
                     cv2.circle(img, hd, 8, (255, 250, 230), -1, cv2.LINE_AA)
-        # ghim BĐS + vòng toả
+        # ghim BĐS — MẪU E (anh Vũ chốt 8/12): ranh lô chạy viền vàng → khối kính mọc lên → nhãn nổi; không có ranh → chấm + que + nhãn
         e0 = T.ease_out((t - 0.1) / 0.45)
-        if e0 > 0:
+        if STYLE.get('name') == 'ingot' and e0 > 0:
+            from vr360 import ov as _ov
+            _ov.NOW['t'] = t; hm = self.s['home']; tv = self.thumb_vis(t); op_ = 1 - min(1, tv * 1.6)
+            small_ = hm.get('tag', 'Lô đất'); big_ = hm.get('area', '')
+            bgr = img[..., ::-1]
+            if self.hpoly is not None and op_ > 0.01:
+                B = [P(p) for p in self.hpoly]
+                Tp = [(bx, by - hm.get('h_px', 85)) for bx, by in B]
+                _ov.prism_pin(bgr, B, Tp, t - 0.1, small_, big_, op=op_)
+            elif op_ > 0.01:
+                _ov.float_pin(bgr, hx, hy, t - 0.1, small_, big_, stem=110, op=op_)
+            if tv > 0.001: self.draw_thumb(img, hx, hy, tv)
+        elif e0 > 0:
             for ph in (0.0, 0.8):
                 k = ((t + ph) % 1.6) / 1.6
                 _blend(img, lambda L: cv2.circle(L, (int(hx), int(hy)), int(14 + 70 * k), GOLD_HI, 3, cv2.LINE_AA), 0.7 * (1 - k) * e0)
@@ -519,6 +533,7 @@ def main():
         for i in range(n): wr.write(np.ascontiguousarray(m.frame(i / FPS)))
         wr.close(); register(a.da, m.id, out, m.d)
         ev = [{'kind': 'route', 't': round(it['rel'] - 0.12, 3), 'd': round(it['dur'], 3)} for it in m.items]
+        ev += [{'kind': 'pin', 't': round(it['rel'] - 0.12 + it['dur'], 3)} for it in m.items]   # điểm hiện → tiếng "bóp"
         if m.items: ev.append({'kind': 'out', 't': round(m.t_over - 0.1, 3)})
         save_json(os.path.join(od, f'{m.id}_sfx.json'), {'events': ev})   # mix tự thêm tiếng kết nối
         print(f'  ✓ {out} · {m.d:.1f}s → edit.json: {{"t": {m.t0}, "d": {m.d}, "src": "{m.id}", "move": "none"}}')

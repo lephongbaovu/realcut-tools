@@ -539,6 +539,15 @@ class FX:
             if hc_:
                 for k_, v_ in dict(label_font='business', label_burg=True, label_size=44, label_tracking=0.32, rule_color=[214, 158, 60], tone='gold').items(): hc_.setdefault(k_, v_)
             self._ingot = True
+            S_ = [k_ for k_ in self.A.get('keywords', []) if k_.get('stack')]
+            grp = {}
+            for k_ in S_: grp.setdefault(round(k_['t1'], 1), []).append(k_)
+            for g_ in grp.values():                      # thẻ pha lê xếp so le trái–phải, đều từ y 0.20
+                g_.sort(key=lambda z: z['t0'])
+                for i_, k_ in enumerate(g_):
+                    k_.pop('small', None); k_.pop('pop', None)
+                    k_.setdefault('size', 62); k_.setdefault('tone', 'rose')
+                    k_.setdefault('x', 0.30 if i_ % 2 == 0 else 0.68); k_.setdefault('y', 0.215 + 0.066 * i_)
             sty = 'minimal'           # MẶC ĐỊNH 8/12: "minimal" · "v2" = vàng xước LPV + bạch kim (21/11) · "classic" = vàng nhũ cũ
         MIN['on'] = sty == 'minimal'
         if not MIN['on']: apply_style(name=sty)        # v2/classic: giữ vàng (STYLE dùng chung với textfx/bản đồ)
@@ -559,7 +568,7 @@ class FX:
                 if kw_.get('pos', 'low') == 'low' and 'y' not in kw_: kw_['y'] = self.A.get('kw_y', 0.25)
             for c_ in self.A.get('cards', []):         # chỉ thẻ chương làm tối nền; thẻ số không tối
                 if c_.get('type') == 'stat': c_.setdefault('dim', 0)
-        if self.A is None: die('Chưa có DA/ads.json (xem reference/schema.md + templates/duan_ads.json)')
+        if self.A is None: die('Chưa có DA/ads.json (xem reference/schema.md + templates/langlo_ads.json)')
         set_display_font(self.A.get('display_font'))
         SMALL.update(on=bool(self.A.get('sub_material')), font=self.A.get('sub_font', 'semibold'), mat=self.A.get('sub_material'),
                      tracking=self.A.get('sub_tracking', 0.28))
@@ -876,6 +885,11 @@ class FX:
         sp = G(main, 'display', sz)
         gw = sp['w'] - 2 * sp.get('gx', 0)                # bề rộng glyph thật (bỏ lề bóng)
         lx = W * k.get('lm', self.A.get('kw_lm', 0.11)) if align == 'left' else W * k.get('x', 0.5) - gw / 2
+        if k.get('stack') and getattr(self, '_ingot', False) and k.get('card', True):   # LIỆT KÊ = THẺ PHA LÊ (anh Vũ chốt 8/12)
+            ce = ease((t - t0) / 0.45) * ko
+            if ce > 0.01:
+                from vr360.ov import crystal as _crystal
+                _crystal(img, lx - sz * 0.42, by - sz * 0.92 + (1 - ce) * 24, gw + sz * 0.84, sz * 1.3, ce, r=int(sz * 0.32))
         lsz = k.get('sub_size', max(28, min(42, sz * 0.25)) * self.A.get('sub_scale', 1.0))
         trk = k.get('sub_tracking', self.A.get('sub_tracking', 0.2)); sf = self.A.get('sub_font', 'inter_medium')
         def small(txt, base, delay):

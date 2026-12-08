@@ -3,9 +3,9 @@ import numpy as np, cv2, math, unicodedata
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-FD = '/root/.realcut/repo/assets/fonts/'
+FD = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'assets', 'fonts') + '/'
 FONTS = {'semi': FD + 'Inter-SemiBold.ttf', 'med': FD + 'Inter-Medium.ttf', 'bvb': FD + 'BeVietnamPro-Bold.ttf', 'lpv': FD + 'LPVDisplay-Black.ttf'}
-import sys as _s; _s.path.insert(0, '/root/.realcut/repo/scripts')
+import sys as _s; _s.path.insert(0, __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__))))
 from ingot import ingot as _ingot
 INGOT = {'on': True, 'tone': 'gold'}     # vàng thỏi xước (anh Vũ 8/12): 'gold' | 'rose'
 GRAD = ((255, 255, 255), (128, 226, 212))      # trắng → xanh ngọc biển (RGB)
