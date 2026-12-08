@@ -1,0 +1,150 @@
+{
+ "ratio": "9:16",
+ "end_hold": 0.3,
+ "broll": [
+  {
+   "t": 0.0,
+   "d": 6.843,
+   "src": "/home/claude/langlo/broll_916/P1.mp4",
+   "in": 0.132,
+   "speed": 1.4,
+   "move": "none"
+  },
+  {
+   "t": 15.092,
+   "d": 2.25,
+   "src": "/home/claude/langlo/broll_916/C1.mp4",
+   "in": 0,
+   "speed": 1.0,
+   "move": "none"
+  },
+  {
+   "t": 29.591,
+   "d": 5.25,
+   "src": "/home/claude/langlo/broll_916/DT.mp4",
+   "in": 0,
+   "speed": 1.0,
+   "move": "none"
+  },
+  {
+   "t": 39.59,
+   "d": 3.25,
+   "src": "/home/claude/langlo/broll_916/VR_A.mp4",
+   "in": 0,
+   "speed": 0.98,
+   "move": "none"
+  },
+  {
+   "t": 51.589,
+   "d": 8.999,
+   "src": "/home/claude/langlo/broll_916/VR_HS.mp4",
+   "in": 0.109,
+   "speed": 1.0,
+   "move": "none"
+  },
+  {
+   "t": 60.588,
+   "d": 2.5,
+   "src": "/home/claude/langlo/broll_916/C2.mp4",
+   "in": 0,
+   "speed": 0.955,
+   "move": "none"
+  },
+  {
+   "t": 67.838,
+   "d": 4.749,
+   "src": "/home/claude/langlo/broll_916/VR_D.mp4",
+   "in": 0.038,
+   "speed": 1.0,
+   "move": "none"
+  },
+  {
+   "t": 72.587,
+   "d": 10.0,
+   "src": "/home/claude/langlo/broll_916/VR_MAP.mp4",
+   "in": 0,
+   "speed": 0.99,
+   "move": "none"
+  },
+  {
+   "t": 82.587,
+   "d": 2.749,
+   "src": "/home/claude/langlo/broll_916/P2.mp4",
+   "in": 0.017,
+   "speed": 1.0,
+   "move": "none"
+  },
+  {
+   "t": 85.336,
+   "d": 6.0,
+   "src": "/home/claude/langlo/broll_916/VR_E.mp4",
+   "in": 0.116,
+   "speed": 1.0,
+   "move": "none"
+  },
+  {
+   "t": 91.336,
+   "d": 3.499,
+   "src": "/home/claude/langlo/broll_916/P3.mp4",
+   "in": 0,
+   "speed": 0.85,
+   "move": "none"
+  }
+ ],
+ "aroll_zoom": [
+  {
+   "t": 6.9,
+   "d": 5.8,
+   "from": 1.0,
+   "to": 1.06
+  },
+  {
+   "t": 15.1,
+   "d": 3.4,
+   "from": 1.0,
+   "to": 1.05
+  },
+  {
+   "t": 27.4,
+   "d": 2.2,
+   "type": "punch",
+   "scale": 1.12
+  },
+  {
+   "t": 34.84,
+   "d": 4.8,
+   "from": 1.0,
+   "to": 1.06
+  },
+  {
+   "t": 43.1,
+   "d": 3.4,
+   "from": 1.0,
+   "to": 1.05
+  },
+  {
+   "t": 60.7,
+   "d": 5.4,
+   "from": 1.0,
+   "to": 1.06
+  },
+  {
+   "t": 66.6,
+   "d": 1.2,
+   "type": "punch",
+   "scale": 1.1
+  },
+  {
+   "t": 97.0,
+   "d": 1.6,
+   "type": "punch",
+   "scale": 1.12
+  },
+  {
+   "t": 19.0,
+   "d": 6.4,
+   "from": 1.0,
+   "to": 1.07
+  }
+ ]
+}

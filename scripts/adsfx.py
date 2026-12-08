@@ -40,7 +40,146 @@ def _auto(dst, sp, x, y):
     AUTO['dec'][key] = (d[0], CUR['t'])
     return d[0]
 
+TFX = {'grad': None, 'neg': False, 'nodark': False}
+_haloc = {}
+def _halo(sp, f):
+    k = (sp.get('akey'), sp['w'], sp['h'])
+    h = _haloc.get(k)
+    if h is None:
+        sg = max(3.0, sp['h'] * 0.075)
+        h = np.clip(cv2.GaussianBlur(cv2.dilate(f, np.ones((3, 3), np.uint8)), (0, 0), sg) * 1.35, 0, 0.62) * (1 - f)
+        if len(_haloc) > 300: _haloc.clear()
+        _haloc[k] = h
+    return h   # grad: [(r,g,b) đầu, (r,g,b) cuối] chữ lớn gradient chéo · neg: chữ âm bản (đảo màu nền) — anh Vũ 8/12
+_gradc = {}
+def _grad_rgb(sp, cols=None):
+    cols = cols or TFX['grad']
+    k = (sp.get('akey'), sp['w'], sp['h'], tuple(map(tuple, cols)))
+    g = _gradc.get(k)
+    if g is None:
+        c0, c1 = [np.array(c, np.float32) for c in cols]
+        xx = np.linspace(0, 1, sp['w'], dtype=np.float32)[None, :]; yy = np.linspace(0, 1, sp['h'], dtype=np.float32)[:, None]
+        u = np.clip(0.78 * xx + 0.22 * yy, 0, 1); u = u * u * (3 - 2 * u)
+        g = c0 + (c1 - c0) * u[..., None]
+        if len(_gradc) > 300: _gradc.clear()
+        _gradc[k] = g
+    return g
+
+NEGD = {}
+UNID = {}
+def _uniform(dst, sp, x, y):
+    """nền dưới chữ đồng màu (trời trong, biển, cát) → True; nền lẫn (cây, mái nhà, người) → False — âm bản chỉ dùng khi True (anh Vũ 8/12)"""
+    key = (sp.get('akey'), int(round(y / 90)))
+    d = UNID.get(key)
+    if d is not None and 0 <= CUR['t'] - d[1] <= 0.8: return d[0]
+    f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+    Hh, Ww = dst.shape[:2]; xi, yi = int(round(x)), int(round(y))
+    x0, y0, x1, y1 = max(0, xi), max(0, yi), min(Ww, xi + sp['w']), min(Hh, yi + sp['h'])
+    r = False
+    if x1 > x0 and y1 > y0:
+        m = cv2.dilate((f[y0 - yi:y1 - yi, x0 - xi:x1 - xi] > 0.3).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        if m.sum() > 50:
+            px = cv2.GaussianBlur(np.ascontiguousarray(dst[y0:y1, x0:x1]), (0, 0), 3).astype(np.float32)[m]
+            Lm = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+            r = float(Lm.std()) < 24 and float(np.std(px, 0).mean()) < 26
+    UNID[key] = (r, CUR['t']); return r
+_goldc = {}
+def _sweep(h, w, x):
+    """vệt sáng chéo chạy qua chữ: trả về band (h,w,1) 0..1 hoặc None (chu kỳ 2.6 s, quét trong 0.9 s) — chỉ chữ điểm nhấn ("shine": true)"""
+    if not TFX.get('shine'): return None
+    ph = ((CUR['t'] + x / W * 0.35) % 2.6) / 0.9
+    if ph >= 1: return None
+    xx = np.arange(w, dtype=np.float32)[None, :]; yy = np.arange(h, dtype=np.float32)[:, None]
+    d = (xx + (yy - h / 2) * 0.6) - (-0.25 * w + ph * 1.5 * w)
+    return np.exp(-(d / max(6.0, w * 0.07)) ** 2)[..., None]
+def _gold_sweep(sp, x):
+    """chữ nhỏ vàng ánh kim + vệt sáng chéo chạy qua (anh Vũ 8/12)"""
+    h, w = sp['h'], sp['w']
+    k = (h, w)
+    g = _goldc.get(k)
+    if g is None:
+        t = np.linspace(0, 1, h, dtype=np.float32)[:, None]
+        top, mid, bot = np.array((255, 243, 196), np.float32), np.array((236, 194, 98), np.float32), np.array((176, 124, 42), np.float32)
+        g = np.where(t < 0.5, top + (mid - top) * (t / 0.5), mid + (bot - mid) * ((t - 0.5) / 0.5))
+        g = np.broadcast_to(g[:, None, :], (h, w, 3)).copy()
+        if len(_goldc) > 300: _goldc.clear()
+        _goldc[k] = g
+    per = 2.6; ph = ((CUR['t'] + x / W * 0.35) % per) / 0.9          # 0..1 trong 0.9 s đầu mỗi chu kỳ
+    if ph >= 1 or not TFX.get('shine'): return g
+    xx = np.arange(w, dtype=np.float32)[None, :]; yy = np.arange(h, dtype=np.float32)[:, None]
+    c = -0.25 * w + ph * 1.5 * w; d = (xx + (yy - h / 2) * 0.6) - c
+    band = np.exp(-(d / max(6.0, w * 0.07)) ** 2)[..., None]
+    return np.clip(g + (np.array((255, 252, 236), np.float32) - g) * band * 0.9, 0, 255)
+def _skysea(dst, sp, x, y):
+    """nền dưới chữ chủ yếu là trời/biển (xanh dương, xanh ngọc) → True. Quyết định giữ 0.8 s cho khỏi nhấp nháy."""
+    key = (sp.get('akey'), int(round(y / 90)))
+    d = NEGD.get(key)
+    if d is not None and 0 <= CUR['t'] - d[1] <= 0.8: return d[0]
+    f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+    Hh, Ww = dst.shape[:2]; xi, yi = int(round(x)), int(round(y))
+    x0, y0, x1, y1 = max(0, xi), max(0, yi), min(Ww, xi + sp['w']), min(Hh, yi + sp['h'])
+    r = False
+    if x1 > x0 and y1 > y0:
+        m = f[y0 - yi:y1 - yi, x0 - xi:x1 - xi] > 0.3
+        if m.sum() > 20:
+            hsv = cv2.cvtColor(np.ascontiguousarray(dst[y0:y1, x0:x1]), cv2.COLOR_RGB2HSV)[m]
+            blue = (hsv[:, 0] >= 78) & (hsv[:, 0] <= 132) & (hsv[:, 1] >= 30) & (hsv[:, 2] >= 70)
+            sky = (hsv[:, 1] < 30) & (hsv[:, 2] > 175)          # trời mây trắng xám
+            r = float((blue | sky).mean()) >= 0.6
+    NEGD[key] = (r, CUR['t']); return r
+
 def _over_mask(dst, sp, x, y, opacity=1.0, amask=None):
+    if sp.get('auto') and not TFX.get('burg') and not TFX.get('hotlabel') and (TFX['neg'] or (TFX.get('neguni', True) and _uniform(dst, sp, x, y) and TFX.get('negall') and not TFX.get('noneg') and sp.get('akey', (0, 0, ''))[2] == 'minimal' and not any(c.isdigit() for c in str(sp.get('akey', ('',))[0]))) or (TFX.get('negauto') and not TFX.get('noneg') and not any(c.isdigit() for c in str(sp.get('akey', ('',))[0])) and _skysea(dst, sp, x, y) and _uniform(dst, sp, x, y))):     # ÂM BẢN: đảo màu nền trong lòng chữ, không bóng
+        f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+        Hh, Ww = dst.shape[:2]; xi, yi = int(round(x)), int(round(y))
+        x0, y0, x1, y1 = max(0, xi), max(0, yi), min(Ww, xi + sp['w']), min(Hh, yi + sp['h'])
+        if x1 > x0 and y1 > y0:
+            a = f[y0 - yi:y1 - yi, x0 - xi:x1 - xi] * opacity
+            if amask is not None: a = a * amask[y0 - yi:y1 - yi, x0 - xi:x1 - xi]
+            roi = dst[y0:y1, x0:x1].astype(np.float32)
+            sg = max(4.0, sp['h'] * 0.12)
+            inv = 255 - cv2.GaussianBlur(roi, (0, 0), sg)                  # âm bản của nền đã làm mịn → lòng chữ đặc màu, đọc rõ trên nền rối
+            b_ = _sweep(y1 - y0, x1 - x0, x)
+            if b_ is not None: inv = inv + (255 - inv) * b_ * 0.65
+            roi += (inv - roi) * a[..., None]; dst[y0:y1, x0:x1] = np.clip(roi, 0, 255).astype(np.uint8)
+            if MASK['on'] and not MASK['skip'] and opacity > 0.05 and MASK['m'] is not None:
+                np.maximum(MASK['m'][y0:y1, x0:x1], a, out=MASK['m'][y0:y1, x0:x1])
+        return
+    if sp.get('auto') and TFX.get('nodark'):      # chữ luôn sáng (anh Vũ 8/12): nền sáng → thêm quầng tối mềm phía sau thay vì đổi chữ tối
+        mode = _auto(dst, sp, x, y)
+        f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+        if TFX.get('halo') and mode in ('strong', 'dark'):
+            _over(dst, dict(sp, rgb=np.zeros_like(sp['rgb']), a=_halo(sp, f) * (1.0 if mode == 'dark' else 0.7)), x, y, opacity, amask)
+        if TFX.get('hotlabel'):                      # LE PHONG VU cuối video: đỏ burgundy + vệt vàng ánh kim chạy qua (anh Vũ 8/12)
+            tt_ = np.linspace(0, 1, sp['h'], dtype=np.float32)[:, None, None]
+            g = np.array((150, 30, 56), np.float32) * (1 - tt_) + np.array((96, 12, 34), np.float32) * tt_
+            g = np.broadcast_to(g, (sp['h'], sp['w'], 3)).copy()
+            sv = TFX.get('shine'); TFX['shine'] = True; b_ = _sweep(sp['h'], sp['w'], x); TFX['shine'] = sv
+            if b_ is not None: g = g + (np.array((246, 204, 104), np.float32) - g) * b_ * 0.95
+            rgb = sp['rgb'] * (1 - f[..., None]) + g * f[..., None]
+            sp = dict(sp, a=np.clip(f + (sp['a'] - f) * 0.3, 0, 1))
+        elif TFX.get('burg') and TFX.get('burg_grad') and sp.get('akey', (0, 0, ''))[2] == 'minimal':
+            g = _grad_rgb(sp, TFX['burg_grad']); b_ = _sweep(sp['h'], sp['w'], x)
+            if b_ is not None: g = g + (np.array((255, 214, 222), np.float32) - g) * b_ * 0.7
+            rgb = sp['rgb'] * (1 - f[..., None]) + g * f[..., None]
+            sp = dict(sp, a=np.clip(f + (sp['a'] - f) * 0.35, 0, 1))      # chữ đỏ: bóng rất nhẹ
+        elif TFX['grad'] and sp.get('akey', (0, 0, ''))[2] == 'minimal':
+            g = _grad_rgb(sp); b_ = _sweep(sp['h'], sp['w'], x)
+            if b_ is not None: g = g + (255 - g) * b_ * 0.8
+            rgb = sp['rgb'] * (1 - f[..., None]) + g * f[..., None]
+        elif TFX.get('subgold') and sp.get('akey', (0, 0, ''))[2] == 'minimal_sub':
+            rgb = sp['rgb'] * (1 - f[..., None]) + _gold_sweep(sp, x) * f[..., None]
+        else:
+            rgb = sp['rgb'] * (1 - f[..., None]) + 255 * f[..., None]
+        sp = dict(sp, rgb=rgb, auto=False)
+    if sp.get('auto') and TFX['grad'] and sp.get('akey', (0, 0, ''))[2] == 'minimal':
+        mode = _auto(dst, sp, x, y)
+        f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
+        if mode != 'dark':
+            g = _grad_rgb(sp); rgb = sp['rgb'] * (1 - f[..., None]) + g * f[..., None]
+            if mode == 'strong':
+                _over(dst, dict(sp, rgb=np.zeros_like(sp['rgb']), a=np.clip(sp['a'] - f, 0, 1) * 0.7), x, y, opacity, amask)
+            sp = dict(sp, rgb=rgb, auto=False)
     if sp.get('auto'):
         mode = _auto(dst, sp, x, y)
         f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
@@ -366,7 +505,8 @@ class FX:
                                display_font='inter_semibold', sub_font='inter_medium', sub_upper=True,
                                sub_tracking=0.2, text_shadow=False, kw_scrim=0, kw_max_w=0.78).items():
                 self.A.setdefault(k_, v_)
-            apply_style(name='minimal')                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
+            apply_style(name='minimal')
+            TFX['grad'] = self.A.get('text_grad'); TFX['nodark'] = bool(self.A.get('text_light', False)); TFX['negauto'] = bool(self.A.get('text_neg_auto', False)); TFX['burg_grad'] = self.A.get('text_burg'); TFX['halo'] = bool(self.A.get('text_halo', False)); TFX['negall'] = bool(self.A.get('text_neg_all', False)); TFX['subgold'] = bool(self.A.get('text_sub_gold', False))      # [[r,g,b],[r,g,b]] chữ lớn gradient (anh Vũ 8/12)                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
         elif sty != 'classic':     # bộ chữ 21/11 (ERA City tiến độ v22)
             for k_, v_ in dict(gold_style='polished', big_material='gold_brushed',
                                sub_material='platinum_brushed', sub_font='BeVietnamPro-Bold.ttf', sub_upper=True,
@@ -436,6 +576,11 @@ class FX:
             self.price(img, t)
 
     def price(self, img, t):
+        TFX['burg'] = bool(self.A['hook'].get('burg')); TFX['shine'] = bool(self.A['hook'].get('shine'))
+        try: self._price(img, t)
+        finally: TFX['burg'] = False; TFX['shine'] = False
+
+    def _price(self, img, t):
         h = self.A['hook']; p0, out = h['price_t'], h['out']
         k = ease((t - p0) / 0.5); fo = 1 - eio((t - out) / 0.27)
         if fo <= 0: return
@@ -675,6 +820,12 @@ class FX:
         T.over(img, sp, x - sp.get('gx', 0), top, op, amask=am)
 
     def kw_min(self, img, k, t, md, sz, by, ko, st):
+        TFX['neg'] = bool(k.get('neg')); TFX['noneg'] = k.get('neg') is False; TFX['shine'] = bool(k.get('shine')); TFX['burg'] = bool(k.get('burg')); na = TFX.get('negauto')
+        if k.get('neg') is False: TFX['negauto'] = False
+        try: self._kw_min(img, k, t, md, sz, by, ko, st)
+        finally: TFX['neg'] = False; TFX['noneg'] = False; TFX['shine'] = False; TFX['burg'] = False; TFX['negauto'] = na
+
+    def _kw_min(self, img, k, t, md, sz, by, ko, st):
         t0 = k['t0']; main, sub, chp, lab = k['main'], k.get('sub', ''), k.get('chip', ''), k.get('label', '')
         an = k.get('anim')
         align = k.get('align') or ('left' if (md != 'top' and 'x' not in k and not k.get('stack')) else 'center')
@@ -683,7 +834,7 @@ class FX:
         sp = G(main, 'display', sz)
         gw = sp['w'] - 2 * sp.get('gx', 0)                # bề rộng glyph thật (bỏ lề bóng)
         lx = W * k.get('lm', self.A.get('kw_lm', 0.11)) if align == 'left' else W * k.get('x', 0.5) - gw / 2
-        lsz = k.get('sub_size', max(28, min(42, sz * 0.25)))
+        lsz = k.get('sub_size', max(28, min(42, sz * 0.25)) * self.A.get('sub_scale', 1.0))
         trk = k.get('sub_tracking', self.A.get('sub_tracking', 0.2)); sf = self.A.get('sub_font', 'inter_medium')
         def small(txt, base, delay):
             ls = G(txt.upper(), sf, lsz, mat='minimal_sub', tracking=trk)
@@ -850,13 +1001,15 @@ class FX:
         if MIN['on']:                                  # minimal: nhãn nhỏ + số lớn trắng + gạch mảnh, không thẻ kính/viền vàng
             nsz = hc.get('size', 96 if hc.get('size', 42) <= 42 else hc['size'])
             num = G(hc['number'], 'display', nsz)
-            lab = G(hc.get('label', 'LE PHONG VU').upper(), self.A.get('sub_font', 'inter_medium'), hc.get('label_size', 30), mat='minimal_sub', tracking=0.2)
+            lab = G(hc.get('label', 'LE PHONG VU').upper(), self.A.get('sub_font', 'inter_medium'), hc.get('label_size', 30), mat='minimal_sub', tracking=hc.get('label_tracking', 0.2))
             if 'y' in hc: base = H * hc['y']
             else:
                 ht = self.head_top(hc['t0'], hc['t1']); base = (H * 0.30 if ht is None else ht - 70)
                 base = max(H * SAFE[1] + nsz * 1.3, base)
             cx = W * hc.get('x', 0.5); gw = num['w'] - 2 * num['gx']; lw = lab['w'] - 2 * lab['gx']
-            self._rise(img, lab, cx - lw / 2 + 3, base - nsz * 0.78 - 30, (t - hc['t0']) / 0.45, op, 30)
+            TFX['hotlabel'] = bool(hc.get('label_burg'))
+            try: self._rise(img, lab, cx - lw / 2 + 3, base - nsz * 0.78 - 30, (t - hc['t0']) / 0.45, op, 30)
+            finally: TFX['hotlabel'] = False
             self._rise(img, num, cx - gw / 2, base, (t - hc['t0'] - 0.08) / 0.55, op, nsz)
             T.hline(img, cx - 50 * k, base + nsz * 0.22 + 8, 100 * k, 3, 'white', op * 0.8)
             return
@@ -1084,7 +1237,7 @@ class FX:
         if self.wm is None: self.wm = T.sprite(txt, cfg.get('font', 'medium_italic'), cfg.get('size', 30), cfg.get('color', 'cream'),
                                                tracking=cfg.get('tracking', 0.06), shadow=cfg.get('shadow', 0.35))
         x = W * 0.5 + W * 0.27 * math.sin(2 * math.pi * t / 26.0) - self.wm['w'] / 2
-        y = H * 0.40 + H * 0.17 * math.sin(2 * math.pi * t / 37.0 + 1.1)
+        y = H * cfg.get('y_c', 0.40) + H * cfg.get('y_a', 0.17) * math.sin(2 * math.pi * t / 37.0 + 1.1)   # y_c/y_a: dải trôi (anh Vũ 8/12: dời xuống dưới dải chữ)
         MASK['skip'] = True; T.over(img, self.wm, x, y, cfg.get('opacity', 0.38)); MASK['skip'] = False
 
     # —— 11 · khung kết ——

@@ -1,0 +1,365 @@
+{
+ "brand": {
+  "name": "Làng Lò",
+  "hotline": "0949.435.499"
+ },
+ "hook": {
+  "price": "15 triệu/m²",
+  "price_t": 94.98,
+  "count": 2.15,
+  "pop": 0.18,
+  "pop_d": 0.9,
+  "out": 98.66,
+  "price_size": 150,
+  "price_y": 0.3,
+  "shine": true
+ },
+ "keywords": [
+  {
+   "t0": 0.12,
+   "t1": 3.6,
+   "main": "Làng Lò",
+   "sub": "1 trong 5 đại diện Việt Nam",
+   "size": 150
+  },
+  {
+   "t0": 3.75,
+   "t1": 6.7,
+   "main": "Làng du lịch tốt nhất thế giới",
+   "sub": "Liên Hợp Quốc",
+   "anim": "blur",
+   "shine": true
+  },
+  {
+   "t0": 9.9,
+   "t1": 12.6,
+   "main": "Cách biển 80 m",
+   "pos": "top",
+   "size": 150,
+   "anim": "slam",
+   "sfx": "pop_punch",
+   "shine": true
+  },
+  {
+   "t0": 13.1,
+   "t1": 15.0,
+   "main": "Lô 2 góc",
+   "pos": "top"
+  },
+  {
+   "t0": 15.1,
+   "t1": 18.4,
+   "main": "Góc ngã ba",
+   "label": "Góc thứ nhất",
+   "pos": "top"
+  },
+  {
+   "t0": 28.2,
+   "t1": 29.6,
+   "main": "22 m",
+   "label": "Mặt tiền",
+   "pos": "top",
+   "size": 150,
+   "anim": "slam",
+   "sfx": "pop_punch"
+  },
+  {
+   "t0": 30.85,
+   "t1": 32.3,
+   "main": "362 m²",
+   "label": "Tổng diện tích",
+   "size": 150,
+   "neg": false
+  },
+  {
+   "t0": 32.45,
+   "t1": 34.75,
+   "main": "180 m²",
+   "label": "Đã có sẵn",
+   "chip": "Đất thổ cư"
+  },
+  {
+   "t0": 35.0,
+   "t1": 36.9,
+   "main": "Nhà còn rất mới",
+   "pos": "top"
+  },
+  {
+   "t0": 37.4,
+   "t1": 39.6,
+   "main": "Vào ở ngay",
+   "pos": "top"
+  },
+  {
+   "t0": 39.75,
+   "t1": 42.75,
+   "main": "Kinh doanh homestay",
+   "sub": "Vận hành được luôn",
+   "anim": "wipe",
+   "sfx": "shimmer_soft",
+   "neg": false
+  },
+  {
+   "t0": 45.2,
+   "t1": 46.5,
+   "main": "Ngang 22 m",
+   "pos": "top"
+  },
+  {
+   "t0": 48.6,
+   "t1": 51.4,
+   "main": "Đường xuống biển",
+   "sub": "Trực tiếp",
+   "pos": "top"
+  },
+  {
+   "t0": 51.6,
+   "t1": 55.0,
+   "main": "Làng Lò 1",
+   "label": "Khu vực",
+   "sub": "Homestay từ xưa tới nay",
+   "anim": "blur",
+   "neg": false
+  },
+  {
+   "t0": 57.75,
+   "t1": 60.55,
+   "main": "10 homestay",
+   "label": "Trên dưới",
+   "sub": "Đang vận hành rất tốt",
+   "anim": "blur",
+   "neg": false
+  },
+  {
+   "t0": 61.0,
+   "t1": 63.3,
+   "main": "Góc thứ 2",
+   "sub": "Góc cua",
+   "pos": "top"
+  },
+  {
+   "t0": 66.3,
+   "t1": 67.75,
+   "main": "Gần 15 m",
+   "label": "Mặt tiền",
+   "pos": "top",
+   "size": 150,
+   "anim": "slam",
+   "sfx": "pop_punch"
+  },
+  {
+   "t0": 69.6,
+   "t1": 72.55,
+   "main": "Đi bộ ra biển",
+   "sub": "Chỉ 80 m",
+   "neg": true
+  },
+  {
+   "t0": 82.75,
+   "t1": 85.15,
+   "main": "Dư địa phát triển",
+   "label": "Làng Lò",
+   "sub": "Rất lớn",
+   "size": 150,
+   "shine": true
+  },
+  {
+   "t0": 91.5,
+   "t1": 94.8,
+   "main": "Nghỉ dưỡng",
+   "label": "Chuỗi dịch vụ du lịch",
+   "sub": "Có bản sắc riêng",
+   "anim": "blur",
+   "sfx": "boom_tail"
+  },
+  {
+   "t0": 98.75,
+   "t1": 99.75,
+   "main": "Còn thương lượng",
+   "pos": "top",
+   "anim": "fade",
+   "y": 0.215
+  }
+ ],
+ "hotline_card": {
+  "t0": 99.85,
+  "t1": 102.9,
+  "number": "0949.435.499",
+  "x": 0.5,
+  "y": 0.22,
+  "label_burg": true,
+  "label_size": 40,
+  "label_tracking": 0.24
+ },
+ "transitions": [
+  [
+   51.589,
+   "whip"
+  ],
+  [
+   72.587,
+   "zoom"
+  ],
+  [
+   82.587,
+   "zoom"
+  ],
+  [
+   85.336,
+   "whip"
+  ]
+ ],
+ "audio": {
+  "sfx": [
+   {
+    "file": "apple_pay",
+    "t": 83.95
+   },
+   {
+    "file": "bubble",
+    "t": 52.93,
+    "db": -25
+   },
+   {
+    "file": "bubble",
+    "t": 53.13,
+    "db": -25
+   },
+   {
+    "file": "bubble",
+    "t": 53.36,
+    "db": -25
+   },
+   {
+    "file": "bubble",
+    "t": 53.6,
+    "db": -25
+   },
+   {
+    "file": "bubble",
+    "t": 53.84,
+    "db": -22
+   },
+   {
+    "file": "bubble",
+    "t": 54.08,
+    "db": -22
+   },
+   {
+    "file": "bubble",
+    "t": 54.32,
+    "db": -22
+   },
+   {
+    "file": "bubble",
+    "t": 55.89,
+    "db": -22
+   },
+   {
+    "file": "bubble",
+    "t": 56.8,
+    "db": -22
+   },
+   {
+    "file": "bubble",
+    "t": 57.09,
+    "db": -22
+   },
+   {
+    "file": "bubble",
+    "t": 59.26,
+    "db": -22
+   },
+   {
+    "file": "thock",
+    "t": 85.75,
+    "db": -22
+   },
+   {
+    "file": "thock",
+    "t": 87.3,
+    "db": -22
+   },
+   {
+    "file": "thock",
+    "t": 88.1,
+    "db": -22
+   },
+   {
+    "file": "thock",
+    "t": 89.15,
+    "db": -22
+   },
+   {
+    "file": "thock",
+    "t": 89.92,
+    "db": -22
+   },
+   {
+    "file": "thock",
+    "t": 90.55,
+    "db": -22
+   }
+  ],
+  "music_steps": [
+   [
+    0,
+    -3
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    80,
+    -8
+   ],
+   [
+    90,
+    -2
+   ],
+   [
+    96.75,
+    -32
+   ],
+   [
+    97.2,
+    0
+   ],
+   [
+    98.8,
+    -4
+   ]
+  ],
+  "sfx_db": {
+   "whoosh": -27
+  }
+ },
+ "text_grad": [
+  [
+   255,
+   255,
+   255
+  ],
+  [
+   128,
+   226,
+   212
+  ]
+ ],
+ "text_light": true,
+ "text_neg_auto": true,
+ "text_neg_all": true,
+ "text_sub_gold": true,
+ "sub_font": "bold",
+ "sub_scale": 1.08,
+ "watermark": {
+  "text": "LE PHONG VU",
+  "font": "business",
+  "size": 37,
+  "tracking": 0.32,
+  "opacity": 0.34,
+  "y_c": 0.72,
+  "y_a": 0.06
+ }
+}
