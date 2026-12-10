@@ -8,6 +8,8 @@ W, H, FPS = 1080, 1920, 30
 src, out, dur = sys.argv[1], sys.argv[2], float(sys.argv[3])
 kfs = [tuple(map(float, [p.split(':')[0]] + p.split(':')[1].split(','))) for p in sys.argv[4].split(';')]
 sweep_t = float(sys.argv[5])
+import json as _j
+HL = _j.loads(sys.argv[6]) if len(sys.argv) > 6 else []   # bôi: [[t0,t1,x0,y0,x1,y1],…] px trên poster
 
 img = cv2.cvtColor(cv2.imread(src), cv2.COLOR_BGR2RGB).astype(np.float32)
 ph, pw = img.shape[:2]
@@ -44,6 +46,30 @@ gold = np.clip(base + scr[..., None], 0, 255)
 
 sparks = rng.uniform(0, 1, (60, 4))  # x, y, size, phase
 
+def highlighted(t):
+    if not HL: return img
+    im = None
+    for t0, t1, x0, y0, x1, y1 in HL:
+        q = (t - t0) / max(0.05, t1 - t0)
+        if q <= 0: continue
+        q = min(1, q); q = 1 - (1 - q) ** 2
+        if im is None: im = img.copy()
+        x0, y0, x1, y1 = int(x0) - 10, int(y0) - 6, int(x1) + 10, int(y1) + 6
+        xe = int(x0 + (x1 - x0) * q)
+        roi = img[y0:y1, x0:xe]
+        if roi.shape[1] < 2: continue
+        lum = roi.mean(-1)
+        txt = np.clip((lum - 120) / 60, 0, 1)[..., None]
+        hh, ww = roi.shape[:2]
+        gyy, gxx = np.mgrid[0:hh, 0:ww].astype(np.float32)
+        dd = gyy / hh
+        band = np.stack([np.interp(dd, [0, .45, 1], c) for c in ([255, 236, 196], [226, 186, 134], [140, 104, 52])], -1)
+        band += (np.sin(gxx * 0.9 + gyy * 0.3) * 4)[..., None]
+        edge = np.clip((ww - gxx) / 6, 0, 1)[..., None]
+        out = band * (1 - txt) + np.array([34, 22, 8], np.float32) * txt
+        im[y0:y1, x0:xe] = roi * (1 - edge * 0.96) + out * edge * 0.96
+    return img if im is None else im
+
 def card_content(t):
     # nội suy mốc zoom (ease in-out)
     if t <= kfs[0][0]: k = kfs[0][1:]
@@ -57,7 +83,7 @@ def card_content(t):
     vw, vh = pw / z, ph / z
     x0 = np.clip(cx * pw - vw / 2, 0, pw - vw); y0 = np.clip(cy * ph - vh / 2, 0, ph - vh)
     M = np.float32([[CW / vw, 0, -x0 * CW / vw], [0, CH / vh, -y0 * CH / vh]])
-    return cv2.warpAffine(img, M, (CW, CH), flags=cv2.INTER_AREA if z < 1.2 else cv2.INTER_LINEAR)
+    return cv2.warpAffine(highlighted(t), M, (CW, CH), flags=cv2.INTER_AREA if z < 1.2 else cv2.INTER_LINEAR)
 
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                       '-i', '-', '-c:v', 'libx264', '-crf', '16', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
