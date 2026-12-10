@@ -143,7 +143,7 @@ def _skysea(dst, sp, x, y):
 def _over_mask(dst, sp, x, y, opacity=1.0, amask=None):
     if sp.get('auto') and TFX.get('ingot') and not TFX.get('hotlabel') and sp.get('akey', (0, 0, ''))[2] in ('minimal', 'minimal_sub'):   # VÀNG THỎI XƯỚC (anh Vũ 8/12)
         f = sp.get('fill'); f = f if f is not None and f.shape == sp['a'].shape else sp['a']
-        tone = TFX.get('tone') or TFX['ingot']
+        tone = (TFX.get('subtone') if sp.get('akey', (0, 0, ''))[2] == 'minimal_sub' else None) or TFX.get('tone') or TFX['ingot']   # sub_tone: tông riêng cho chữ nhỏ
         rgb, al = _ingot(f, tone, key=(sp.get('akey'), sp['w'], sp['h']))
         b_ = _sweep(sp['h'], sp['w'], x) if TFX.get('shine') else None
         if b_ is not None: rgb = rgb + (np.array((255, 250, 230), np.float32) - rgb) * b_ * 0.7 * f[..., None]
@@ -557,7 +557,7 @@ class FX:
                                sub_tracking=0.2, text_shadow=False, kw_scrim=0, kw_max_w=0.78).items():
                 self.A.setdefault(k_, v_)
             apply_style(name='ingot' if getattr(self, '_ingot', False) else 'minimal')
-            TFX['grad'] = self.A.get('text_grad'); TFX['nodark'] = bool(self.A.get('text_light', False)); TFX['negauto'] = bool(self.A.get('text_neg_auto', False)); TFX['burg_grad'] = self.A.get('text_burg'); TFX['halo'] = bool(self.A.get('text_halo', False)); TFX['negall'] = bool(self.A.get('text_neg_all', False)); TFX['subgold'] = bool(self.A.get('text_sub_gold', False)); TFX['ingot'] = self.A.get('text_ingot')      # [[r,g,b],[r,g,b]] chữ lớn gradient (anh Vũ 8/12)                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
+            TFX['grad'] = self.A.get('text_grad'); TFX['nodark'] = bool(self.A.get('text_light', False)); TFX['negauto'] = bool(self.A.get('text_neg_auto', False)); TFX['burg_grad'] = self.A.get('text_burg'); TFX['halo'] = bool(self.A.get('text_halo', False)); TFX['negall'] = bool(self.A.get('text_neg_all', False)); TFX['subgold'] = bool(self.A.get('text_sub_gold', False)); TFX['ingot'] = self.A.get('text_ingot'); TFX['subtone'] = self.A.get('sub_tone')      # [[r,g,b],[r,g,b]] chữ lớn gradient (anh Vũ 8/12)                # mọi gạch/nét nhấn → trắng, font phụ → Inter (chung với bản đồ)
         elif sty != 'classic':     # bộ chữ 21/11 (ERA City tiến độ v22)
             for k_, v_ in dict(gold_style='polished', big_material='gold_brushed',
                                sub_material='platinum_brushed', sub_font='BeVietnamPro-Bold.ttf', sub_upper=True,
@@ -882,7 +882,25 @@ class FX:
         align = k.get('align') or ('left' if (md != 'top' and 'x' not in k and not k.get('stack')) else 'center')
         if 'size' not in k and not k.get('pop'): sz = min(sz, 150 if k.get('big') else 124)
         sz = fit(main, 'display', sz, W * k.get('max_w', self.A.get('kw_max_w', 0.78)))
+        if k.get('count'):                                # số chạy (đếm lên/ngược) rồi chốt: "count": 0.9, "count_from": 99
+            import re as _re
+            m_ = _re.search(r'\d+', main)
+            if m_:
+                tgt = int(m_.group()); frm = int(k.get('count_from', 0)); q = clamp((t - t0) / float(k['count']))
+                q = 1 - (1 - q) ** 3
+                v = int(round(frm + (tgt - frm) * q)); nd = len(m_.group())
+                main = main[:m_.start()] + str(v).zfill(nd) + main[m_.end():]
         sp = G(main, 'display', sz)
+        if k.get('count') and t - t0 < float(k['count']) + 0.3:   # chốt số: phóng nhẹ rồi hạ
+            pq = (t - t0 - float(k['count'])) / 0.3
+            if 0 <= pq <= 1:
+                sc = 1 + 0.12 * np.sin(np.pi * pq)
+                rs = lambda a_: cv2.resize(a_, (max(1, int(sp['w'] * sc)), max(1, int(sp['h'] * sc))), interpolation=cv2.INTER_LINEAR)
+                sp2 = dict(sp); sp2['w'] = max(1, int(sp['w'] * sc)); sp2['h'] = max(1, int(sp['h'] * sc))
+                for kk in ('a', 'fill', 'rgb'):
+                    if isinstance(sp.get(kk), np.ndarray): sp2[kk] = rs(sp[kk])
+                sp2['base'] = sp['base'] * sc; sp2['gx'] = sp.get('gx', 0) * sc
+                sp = sp2
         gw = sp['w'] - 2 * sp.get('gx', 0)                # bề rộng glyph thật (bỏ lề bóng)
         lx = W * k.get('lm', self.A.get('kw_lm', 0.11)) if align == 'left' else W * k.get('x', 0.5) - gw / 2
         if k.get('stack') and getattr(self, '_ingot', False) and k.get('card', True):   # LIỆT KÊ = THẺ PHA LÊ (anh Vũ chốt 8/12)
